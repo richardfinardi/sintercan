@@ -674,7 +674,7 @@
         }
     </style>
     <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs2">
-    <script src="../assets/sintercan-ui.js?v=20261211-rs2" defer></script>
+    <script src="../assets/sintercan-ui.js?v=20261211-dg1" defer></script>
 </head>
 <body class="h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 overflow-hidden transition-colors duration-200">
 
@@ -1937,7 +1937,8 @@
         const currentYear = new Date().getFullYear();
 
         const storedTab = localStorage.getItem(ACTIVE_TAB_STORAGE_KEY);
-        let activeTab = VALID_TABS.includes(storedTab) ? storedTab : 'RS';
+        const dgParams = new URLSearchParams(location.search), dgMode=dgParams.get('dg');
+        let activeTab = ['carteira','pedidos_atrasados'].includes(dgMode)?'Pedidos':dgMode==='material_vencido'?'MaterialCliente':dgMode==='vendas'?'Mensal':VALID_TABS.includes(storedTab)?storedTab:'RS';
         let myChartGrafico = null;
         let myChartMensal = null;
         let mensalClienteSortState = loadMensalClienteSortState();
@@ -2270,7 +2271,9 @@
 
         function configureDefaultPeriodIfNeeded() {
             if (initialPeriodConfigured) return;
-
+            if(dgMode==='vendas'&&/^\d{4}-\d{2}$/.test(dgParams.get('mes')||'')){
+                const [y,m]=dgParams.get('mes').split('-').map(Number);selectedAnoMes={[y]:[m-1]};initialPeriodConfigured=true;return;
+            }
             selectedAnoMes = {};
             const currentYearKey = String(currentYear);
             if (availableYears[currentYearKey]?.size) {
@@ -2610,7 +2613,11 @@
 
             setupPedidoPeriodoFilter();
 
+            const previousPrazo=prazoStatusSelect.value;
             fillPedidoSelect(prazoStatusSelect, pedidoData.map(i => i.prazo_status));
+            prazoStatusSelect.add(new Option('Atrasados (todos)','__dg_atrasado'));
+            if(previousPrazo==='__dg_atrasado')prazoStatusSelect.value=previousPrazo;
+            if(dgMode==='pedidos_atrasados'&&!window.__dgPedidoApplied){prazoStatusSelect.value='__dg_atrasado';window.__dgPedidoApplied=true;}
             fillPedidoSelect(liberadoSelect, pedidoData.map(i => i.liberado_faturar));
 
             if (!pedidoClienteEventsBound) {
@@ -2675,7 +2682,8 @@
 
             let desired = mode === 'emissao' ? notaEmissaoPeriodoValue : pedidoPrazoPeriodoValue;
             const optionExists = val => [...periodoSelect.options].some(o => o.value === val);
-            if (!desired || !optionExists(desired)) {
+            if (mode==='prazo' && ['carteira','pedidos_atrasados'].includes(dgMode) && !pedidoPeriodoConfigured) desired='';
+            else if ((!desired && !pedidoPeriodoConfigured) || (desired && !optionExists(desired))) {
                 const defaultYear = years.includes(currentYear) ? currentYear : years[0];
                 desired = defaultYear ? `Y:${defaultYear}` : '';
             }
@@ -2773,7 +2781,7 @@
             if (criteria.globalVal && !matchesGlobalSearch(item, criteria.globalVal)) return false;
             if (criteria.cliente && !normalizeSearchText(item.cliente || '').includes(criteria.cliente)) return false;
             if (!pedidoPeriodoMatches(item, criteria.periodo, 'prazo')) return false;
-            if (criteria.prazoStatus && normalizeSearchText(item.prazo_status || '') !== criteria.prazoStatus) return false;
+            if (criteria.prazoStatus && (criteria.prazoStatus==='__dg_atrasado'?!normalizeSearchText(item.prazo_status||'').includes('atras'):normalizeSearchText(item.prazo_status||'')!==criteria.prazoStatus)) return false;
             if (criteria.liberado && normalizeSearchText(item.liberado_faturar || '') !== criteria.liberado) return false;
             if (criteria.quick) {
                 const target = normalizeSearchText(`${item.descricao || ''} ${item.sc || ''} ${item.pedido || ''}`);
@@ -5279,6 +5287,7 @@
             registerPwaServiceWorker();
             updateInstallAppButton();
             configureMobileLayout();
+            if(dgMode){['filterGlobal','filterClienteInput','filterDataDe','filterDataAte','pedidoFilterCliente','pedidoFilterPrazoStatus','pedidoFilterLiberado','pedidoFilterBusca'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});pedidoColumnSelections={};columnSelections={};}
             switchMainTab(activeTab, false);
             startAutoRefreshScheduler();
 
@@ -5316,7 +5325,7 @@
             }, 160);
         });
     </script>
-    <script src="./material-cliente.js?v=1.6.18"></script>
+    <script src="./material-cliente.js?v=1.6.19"></script>
     <script src="./material-portal.js?v=20261113-5"></script>
 </body>
 </html>

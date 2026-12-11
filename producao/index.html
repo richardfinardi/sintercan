@@ -61,7 +61,7 @@
         .dark .production-switch[aria-checked="true"] .production-switch__track { background: #10b981; }
     </style>
     <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs2">
-    <script src="../assets/sintercan-ui.js?v=20261211-rs2" defer></script>
+    <script src="../assets/sintercan-ui.js?v=20261211-dg1" defer></script>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
 
@@ -129,6 +129,7 @@
                 <select id="completionFilter" onchange="changeCompletionFilter()" class="text-xs bg-transparent text-slate-800 dark:text-white focus:outline-none cursor-pointer">
                     <option value="open" class="bg-white dark:bg-slate-900">Em aberto</option>
                     <option value="completed" class="bg-white dark:bg-slate-900">Concluídas</option>
+                    <option value="overdue" class="bg-white dark:bg-slate-900">Atrasadas</option>
                     <option value="all" class="bg-white dark:bg-slate-900">Todas</option>
                 </select>
             </div>
@@ -1436,6 +1437,7 @@
         }
 
         function matchesCompletionFilter(item, selection) {
+            if (selection === 'overdue') return !isOSCompleted(item) && item.atrasada === 'sim';
             if (selection === 'completed') return isOSCompleted(item);
             if (selection === 'open') return !isOSCompleted(item);
             return true;
@@ -1465,6 +1467,11 @@
                 const btnToggle = document.getElementById('btnToggleValues');
                 btnToggle.classList.remove('hidden');
                 btnToggle.classList.add('flex');
+            }
+            const dg = new URLSearchParams(location.search).get('dg');
+            if (['overdue','open','completed'].includes(dg)) {
+                onlyCurrentMonth=false; onlyWithBudget=false; zeroFilterMode='hide';libfatFilterMode='all';
+                document.getElementById('completionFilter').value=dg;syncProductionFilterSwitches();
             }
             document.getElementById('zeroFilter').value = zeroFilterMode;
             document.getElementById('libfatFilter').value = libfatFilterMode;

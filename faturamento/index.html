@@ -80,7 +80,7 @@
         .dark .fat-month-switch[aria-checked="true"] .fat-month-switch__track { background: #10b981; }
     </style>
     <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs2">
-    <script src="../assets/sintercan-ui.js?v=20261211-rs2" defer></script>
+    <script src="../assets/sintercan-ui.js?v=20261211-dg1" defer></script>
 </head>
 <body class="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-200">
 
@@ -164,6 +164,7 @@
                         <label class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-xs"><input type="checkbox" class="status-option w-4 h-4 accent-blue-600" value="disponivel" onchange="onStatusFilterChange()"> Disponível (reserva total)</label>
                         <label class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-xs"><input type="checkbox" class="status-option w-4 h-4 accent-blue-600" value="disponivel_parcial" onchange="onStatusFilterChange()"> Disponível parcial</label>
                         <label class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-xs"><input type="checkbox" class="status-option w-4 h-4 accent-emerald-600" value="liberado" onchange="onStatusFilterChange()"> Liberado para faturar</label>
+                        <label class="flex items-center gap-2 px-3 py-2 text-xs"><input type="checkbox" class="status-option w-4 h-4" value="dg_liberado" onchange="onStatusFilterChange()"> Com saldo liberado</label><label class="flex items-center gap-2 px-3 py-2 text-xs"><input type="checkbox" class="status-option w-4 h-4" value="dg_disponivel" onchange="onStatusFilterChange()"> Com saldo disponível não liberado</label><label class="flex items-center gap-2 px-3 py-2 text-xs"><input type="checkbox" class="status-option w-4 h-4" value="dg_pendente" onchange="onStatusFilterChange()"> Com saldo pendente</label>
                     </div>
                 </div>
             </div>
@@ -792,6 +793,16 @@
             lucide.createIcons();
             ativarHoverFaturamento();
             restaurarFiltrosFaturamento();
+            const dg = new URLSearchParams(location.search);
+            if (dg.has('dg') && /^\d{4}-\d{2}$/.test(dg.get('mes') || '')) {
+                const [y,m] = dg.get('mes').split('-').map(Number);
+                currentDate = new Date(y,m-1,1); onlyCurrentMonth = true;
+                ['searchInput','clientFilter','weekFilter'].forEach(id=>document.getElementById(id).value='');
+                const kinds = {faturado:['faturado'],aberto:['a_faturar'],liberado:['dg_liberado'],disponivel:['dg_disponivel'],pendente:['dg_pendente']};
+                const selected = kinds[dg.get('dg')] || [];
+                document.querySelectorAll('#statusFilterMenu .status-option').forEach(el=>el.checked=selected.includes(el.value));
+                updateStatusFilterLabel();
+            }
             syncFaturamentoMonthSwitch();
             loadFaturamento();
 
@@ -1342,7 +1353,14 @@
         function matchesStatusFilter(item, selectedStatuses) {
             if (!selectedStatuses.length) return true;
             const key = getFaturamentoStatus(item).key;
-            return selectedStatuses.some(status => status === 'a_faturar' ? key !== 'faturado' : key === status);
+            return selectedStatuses.some(status => {
+                if (!status.startsWith('dg_')) return status === 'a_faturar' ? key !== 'faturado' : key === status;
+                if(key==='faturado')return false;
+                const qtd=Math.max(0,parseValue(item.qtde_a_faturar)), cents=Math.round(parseValue(item.vl_a_faturar)*100);
+                const disp=Math.round(cents*(qtd>0?Math.max(0,Math.min(1,getSaldoFaturamento(item).disponivel/qtd)):0));
+                const lib=Number(item.liberado_faturamento??item.LIBERADO_FATURAMENTO??0)===1;
+                return status==='dg_liberado'?lib&&disp!==0:status==='dg_disponivel'?!lib&&disp!==0:status==='dg_pendente'&&cents-disp!==0;
+            });
         }
 
         function canRenegotiate(item) { return isBudgetPendingItem(item); }

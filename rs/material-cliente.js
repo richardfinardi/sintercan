@@ -102,6 +102,10 @@ function materialClienteSetupOptions() {
 function materialClienteRestoreFilters() {
     if (materialClienteFiltersRestored) return;
     materialClienteFiltersRestored = true;
+    if(new URLSearchParams(location.search).get('dg')==='material_vencido'){
+      MATERIAL_CLIENTE_FILTER_IDS.forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      const d=new Date();d.setDate(d.getDate()-1);document.getElementById('materialFilterAte').value=materialClienteDateKey(d);return;
+    }
     try {
         const saved = JSON.parse(localStorage.getItem(MATERIAL_CLIENTE_FILTER_KEY) || '{}');
         MATERIAL_CLIENTE_FILTER_IDS.forEach(id => {
@@ -428,7 +432,7 @@ function materialLoadPreferences() {
             }
         });
     }
-    const savedFilters = materialReadLocal(MATERIAL_COLUMN_FILTER_KEY, {});
+    const savedFilters = new URLSearchParams(location.search).get('dg')==='material_vencido'?{}:materialReadLocal(MATERIAL_COLUMN_FILTER_KEY, {});
     if (savedFilters && typeof savedFilters === 'object') {
         for (const [key, values] of Object.entries(savedFilters)) {
             if (materialColsByKey[key] && Array.isArray(values)) {

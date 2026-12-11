@@ -23,7 +23,7 @@
 
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="./assets/sintercan.css?v=20261211-rs2">
-    <script src="./assets/sintercan-ui.js?v=20261211-rs2" defer></script>
+    <script src="./assets/sintercan-ui.js?v=20261211-dg1" defer></script>
 </head>
 <body class="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col justify-center items-center p-4 transition-colors duration-200 relative">
 
@@ -212,6 +212,7 @@
             grid.innerHTML = '';
 
             const modules = [
+                { key: 'dashboard', label: 'Dashboard Gerencial', url: './dashboard/', icon: 'layout-dashboard', hasAccess: gestor },
                 {
                     key: 'producao',
                     label: 'Controle Semanal de Produção',
@@ -300,6 +301,7 @@
 
         function logout() {
             clearFiscalSession();
+            sessionStorage.removeItem('sintercan_dashboard_session');
             localStorage.removeItem('sintercan_user');
             document.getElementById('gerenciarAcessosLink').classList.add('hidden');
             document.getElementById('gerenciarAcessosLink').classList.remove('inline-flex');

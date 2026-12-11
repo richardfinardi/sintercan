@@ -122,7 +122,7 @@
     }
   </style>
     <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs2">
-    <script src="../assets/sintercan-ui.js?v=20261211-rs2" defer></script>
+    <script src="../assets/sintercan-ui.js?v=20261211-dg1" defer></script>
 </head>
 <body>
 <header class="sc-header">
@@ -164,6 +164,12 @@
   let filters={year:[],month:[],tipo:[],operacao:[],motivo:[],funcionario:[],maquina:[]};
   try { let v=JSON.parse(localStorage.getItem(KEYS.filters)||'{}'); for(const key of Object.keys(filters)) if(Array.isArray(v[key])) filters[key]=v[key].map(String); } catch(e) {}
   if(!['quantitativo','valorizacao','demonstrativos','listagem'].includes(activeTab)) activeTab='quantitativo';
+  const dg=new URLSearchParams(location.search);
+  if(['nc','nok','custo'].includes(dg.get('dg'))&&/^\d{4}-\d{2}$/.test(dg.get('mes')||'')){
+    const [year,month]=dg.get('mes').split('-');for(const k of Object.keys(filters))filters[k]=[];
+    filters.year=[year];filters.month=[month];activeTab=dg.get('dg')==='custo'?'valorizacao':'quantitativo';
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===activeTab));
+  }
   function norm(v) { return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
   function field(obj,...names) {
     if(!obj||typeof obj!=='object') return undefined;

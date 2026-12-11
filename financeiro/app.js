@@ -711,7 +711,18 @@
       el('startup').hidden = true;
       el('app').hidden = false;
       el('refreshBtn').disabled = false;
-      restoreFilters(); updateControls();
+      restoreFilters();
+      const dg=new URLSearchParams(location.search);
+      if(['aberto','vencido','proximos','semana'].includes(dg.get('dg'))) {
+        state.selected={supplier:[],plan:[],account:[],type:[]};state.search='';state.statusMode='ABERTO';
+        state.period=dg.get('dg')==='vencido'?'vencidas':'geral';state.from='';state.to='';
+        if(['proximos','semana'].includes(dg.get('dg'))){
+          state.from=/^\d{4}-\d\d-\d\d$/.test(dg.get('de')||'')?dg.get('de'):'';
+          state.to=/^\d{4}-\d\d-\d\d$/.test(dg.get('ate')||'')?dg.get('ate'):'';
+        }
+        state.filtersCollapsed=false;
+      }
+      updateControls();
       try {
         const cache = await readCache();
         if (cache && cache.version === CACHE_VERSION && cache.fetchedAt && Date.now() - cache.fetchedAt < 7 * 86400000) useSnapshot(cache, true);
