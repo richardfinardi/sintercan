@@ -86,6 +86,13 @@
 
     <script>
         const API_URL = 'https://sintercan.consultoriarf.net';
+        const FISCAL_SESSION = 'sintercan_fiscal_session';
+        const openFiscal = new URLSearchParams(location.search).get('fiscal') === '1';
+        function clearFiscalSession() {
+            const t = sessionStorage.getItem(FISCAL_SESSION);
+            sessionStorage.removeItem(FISCAL_SESSION);
+            if(t) fetch(API_URL+'/inventario_fiscal/sessao',{method:'DELETE',headers:{Authorization:'Bearer '+t},keepalive:true}).catch(()=>{});
+        }
 
         // LÓGICA DO TEMA CLARO/ESCURO
         function toggleTheme() {
@@ -111,6 +118,17 @@
 
         async function checkSession() {
             const userData = localStorage.getItem('sintercan_user');
+            if (openFiscal) {
+                if (sessionStorage.getItem(FISCAL_SESSION)) {
+                    location.replace('./inventario_fiscal/');
+                    return;
+                }
+                try {
+                    const u = JSON.parse(userData || 'null');
+                    if (u) document.getElementById('userInput').value = u.nome || '';
+                } catch (_) {}
+                return;
+            }
             if (userData) {
                 const user = JSON.parse(userData);
                 try {
@@ -157,7 +175,15 @@
                 }
 
                 const data = await res.json();
+                clearFiscalSession();
+                if (data.fiscal_access_token) sessionStorage.setItem(FISCAL_SESSION, data.fiscal_access_token);
+                delete data.fiscal_access_token;
                 localStorage.setItem('sintercan_user', JSON.stringify(data));
+                if (openFiscal && sessionStorage.getItem(FISCAL_SESSION)) {
+                    location.replace('./inventario_fiscal/');
+                    return;
+                }
+                if (openFiscal) history.replaceState(null,'',location.pathname);
                 showMenu(data);
 
             } catch (err) {
@@ -271,6 +297,7 @@
         }
 
         function logout() {
+            clearFiscalSession();
             localStorage.removeItem('sintercan_user');
             document.getElementById('gerenciarAcessosLink').classList.add('hidden');
             document.getElementById('gerenciarAcessosLink').classList.remove('inline-flex');
