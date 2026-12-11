@@ -20,9 +20,9 @@ vendas_base AS MATERIALIZED (
            i.vpis_q09::numeric AS pis,i.vcofins_s11::numeric AS cofins,
            NULL::numeric AS iss_retido,NULL::numeric AS csll_retida,
            NULL::numeric AS ir_retido,NULL::numeric AS inss_retido,
-           NULLIF(to_jsonb(i)->>'vlr_cbs','')::numeric AS cbs,
-           NULLIF(to_jsonb(i)->>'vlr_ibs','')::numeric AS ibs_uf,
-           NULLIF(to_jsonb(i)->>'vlr_ibs_mun','')::numeric AS ibs_mun
+           i.vcbs_ub67::numeric AS cbs,
+           i.vibsuf_ub35::numeric AS ibs_uf,
+           i.vibsmun_ub54::numeric AS ibs_mun
     FROM tnota_fiscal n
     JOIN tnota_fiscal_item i ON i.cod_empresa=n.cod_empresa AND i.modelo=n.modelo
        AND i.serie=n.serie AND i.sub_serie=n.sub_serie AND i.numero_nf=n.numero
@@ -33,15 +33,13 @@ vendas_base AS MATERIALIZED (
     UNION ALL
     SELECT n.cod_empresa,n.modelo,n.serie,n.sub_serie,n.numero,
            n.dt_emissao::date,n.razao_social,
-           COALESCE(NULLIF(n.numero_nfse::text,'0'),n.numero::text),
+           COALESCE(NULLIF(NULLIF(BTRIM(n.numero_nfse::text),''),'0'),n.numero::text),
            'SERVICO',s.aut_,s.cod_os,s.cod_orcamento,
            NULLIF(BTRIM(s.guid_orcamento),''),NULL::integer,s.qtde::numeric,
            s.vl_total::numeric,0::numeric,0::numeric,
            s.vpis_q09::numeric,s.vcofins_s11::numeric,
            s.vl_iss_retido::numeric,s.vl_csll::numeric,s.vl_ir::numeric,s.vl_inss::numeric,
-           NULLIF(to_jsonb(s)->>'vlr_cbs','')::numeric,
-           NULLIF(to_jsonb(s)->>'vlr_ibs','')::numeric,
-           NULLIF(to_jsonb(s)->>'vlr_ibs_mun','')::numeric
+           s.vcbs::numeric,s.vibsuf::numeric,s.vibsmun::numeric
     FROM tnota_fiscal n
     JOIN tnota_fiscal_servico s ON s.cod_empresa=n.cod_empresa AND s.modelo=n.modelo
        AND s.serie=n.serie AND s.sub_serie=n.sub_serie AND s.numero_nf=n.numero
@@ -241,7 +239,7 @@ def formatar(payload):
                         "qtde_faturada":r.get("qtde_faturada_periodo"),"venda_coberta":r.get("venda_coberta"),
                         **{k:str(v) if v is not None else None for k,v in saida.items()}})
     totais_v={k:soma(vendas,k) for k in CAMPOS}
-    totais_c={k:soma(compras,k) for k in CAMPOS_COMPRA}
+    totais_c={k:soma(compras,k) if all(num(r.get(k)) is not None for r in compras) else None for k in CAMPOS_COMPRA}
     return {"vendas":vendas,"compras":compras,"totais_venda":totais_v,
             "totais_compra":totais_c,"venda_coberta":soma(compras,"venda_coberta"),
             "itens_sem_pis_cofins":sum(int(r.get("itens_sem_pis_cofins") or 0) for r in vendas),
