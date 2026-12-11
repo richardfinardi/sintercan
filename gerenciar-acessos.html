@@ -88,7 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:26px}
 <section class="panel">
 <div class="panel-h"><h2>Usuários ativos da Sintercan</h2><small>CSENHA · INATIVO = 0 · Empresa 1</small></div>
 <div class="table-wrap"><table>
-<thead><tr><th>Usuário</th><th>Produção</th><th>Estoque PA</th><th>Estoque MP</th><th>Faturamento</th><th>Qualidade</th><th>Financeiro</th><th>RS</th><th>Compras*</th><th>Custos</th><th>Prod. Valor</th><th>Gestor</th><th>Ação</th></tr></thead>
+<thead><tr><th>Usuário</th><th>Produção</th><th>Estoque PA</th><th>Estoque MP</th><th>Faturamento</th><th>Qualidade</th><th>Financeiro</th><th>RS</th><th>Compras*</th><th>Custos</th><th>Prod. Valor</th><th>Inventário Fiscal</th><th>Gestor</th><th>Ação</th></tr></thead>
 <tbody id="rows"></tbody>
 </table></div>
 <div id="empty" style="text-align:center;padding:28px;color:var(--muted)" hidden>Nenhum usuário encontrado.</div>
@@ -109,8 +109,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:26px}
 (() => {
 'use strict';
 const API = 'https://sintercan.consultoriarf.net/permissoes';
-const CAMPOS = ['producao','estoque_pa','estoque_mp','faturamento','qualidade','financeiro','rs','compras','custos','producao_valor','gestor'];
-const LABELS = ['Produção','Estoque PA','Estoque MP','Faturamento','Qualidade','Financeiro','RS','Compras (legado)','Custos','Produção Valor','Gestor'];
+const CAMPOS = ['producao','estoque_pa','estoque_mp','faturamento','qualidade','financeiro','rs','compras','custos','producao_valor','elaboracao','gestor'];
+const LABELS = ['Produção','Estoque PA','Estoque MP','Faturamento','Qualidade','Financeiro','RS','Compras (legado)','Custos','Produção Valor','Inventário Fiscal','Gestor'];
 const $ = id => document.getElementById(id);
 const flag = v => v === true || v === 1 || String(v).trim().toLowerCase() === '1';
 let token = null, usuarioLogado = '', usuarios = [], busy = false, saving = false;
