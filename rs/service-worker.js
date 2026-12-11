@@ -1,5 +1,5 @@
-const CACHE_NAME = 'sintercan-rs-v1.6.18';
-const APP_SHELL = ['./', './index.html', './material-cliente.js?v=1.6.18', './material-portal.js?v=20261113-5', './manifest.webmanifest', './icons/icon-32.png', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'];
+const CACHE_NAME = 'sintercan-rs-v1.6.18-ui-rs1';
+const APP_SHELL = ['../assets/sintercan.css?v=20261211-rs1', '../assets/sintercan-ui.js?v=20261211-rs1', './', './index.html', './material-cliente.js?v=1.6.18', './material-portal.js?v=20261113-5', './manifest.webmanifest', './icons/icon-32.png', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'];
 const OPTIONAL_CDN = [
   'https://cdn.tailwindcss.com',
   'https://unpkg.com/lucide@latest',

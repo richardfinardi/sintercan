@@ -1,0 +1,157 @@
+/* SINTERCAN | Identidade visual compartilhada, derivada da RS.
+   A camada visual nao altera estados, dados, eventos ou permissoes. */
+html[data-sc-ui] {
+  --sc-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --sc-bg:#f1f5f9; --sc-panel:#fff; --sc-soft:#f8fafc;
+  --sc-neutral:#e2e8f0; --sc-line:#e2e8f0; --sc-input-line:#cbd5e1;
+  --sc-ink:#0f172a; --sc-text:#334155; --sc-muted:#64748b;
+  --sc-accent:#f59e0b; --sc-accent-text:#b45309; --sc-accent-wash:#fef3c7;
+  --sc-blue-bg:#f0f9ff; --sc-blue-line:#bae6fd; --sc-blue-text:#0369a1;
+  --sc-shadow:0 1px 2px rgb(15 23 42 / .06); --sc-radius:12px; --sc-control:8px;
+  --sc-scroll-track:#f1f5f9; --sc-scroll-thumb:#cbd5e1;
+}
+html[data-sc-ui].dark,html[data-sc-ui][data-theme="dark"],html[data-sc-ui="clientes"] {
+  color-scheme:dark;
+  --sc-bg:#020617; --sc-panel:#0f172a; --sc-soft:#1e293b;
+  --sc-neutral:#334155; --sc-line:#1e293b; --sc-input-line:#334155;
+  --sc-ink:#f8fafc; --sc-text:#e2e8f0; --sc-muted:#94a3b8;
+  --sc-accent:#f59e0b; --sc-accent-text:#fbbf24; --sc-accent-wash:#422b0a;
+  --sc-blue-bg:rgb(14 165 233 / .10); --sc-blue-line:rgb(14 165 233 / .30); --sc-blue-text:#7dd3fc;
+  --sc-shadow:0 1px 2px rgb(0 0 0 / .20);
+  --sc-scroll-track:#0f172a; --sc-scroll-thumb:#334155;
+}
+html[data-sc-ui] body {font-family:var(--sc-font);}
+html[data-sc-ui] ::-webkit-scrollbar {width:6px;height:6px}
+html[data-sc-ui] ::-webkit-scrollbar-track {background:var(--sc-scroll-track)}
+html[data-sc-ui] ::-webkit-scrollbar-thumb {background:var(--sc-scroll-thumb);border-radius:4px}
+html[data-sc-ui] :is(button,a,input,select,textarea,summary):focus-visible {outline:2px solid var(--sc-accent);outline-offset:2px}
+html[data-sc-ui] th {user-select:none}
+html[data-sc-ui]:not([data-sc-ui="rs"]) body {background-color:var(--sc-bg);color:var(--sc-text)}
+/* Cabecalho RS: fundo neutro, logo escura, titulo compacto e subtitulo ambar.
+   Somente o cabecalho principal; modais e calendario mantem seus layouts. */
+html[data-sc-ui] body > header,
+html[data-sc-ui="clientes"] #dashboardSection header,
+html[data-sc-ui="clientes"] header.sticky {
+  background:var(--sc-panel);color:var(--sc-ink);border-bottom:1px solid var(--sc-line);
+  box-shadow:0 1px 3px rgb(15 23 42 / .08);flex-shrink:0;
+}
+html[data-sc-ui]:not([data-sc-ui="inventario_fiscal"]) body > header > :is(.max-w-7xl,[class*="max-w-[1700px]"],.header-inner,.top-inner,.header),
+html[data-sc-ui="clientes"] header.sticky > div {
+  width:100%;max-width:none;min-height:unset;padding:8px 16px;gap:8px 16px;
+}
+html[data-sc-ui] :is(header .brand,header .brand-side) {gap:16px}
+html[data-sc-ui] header :is(.brand-title strong,.brand strong, h1:not(#clientNameHeader)) {
+  color:var(--sc-ink);font-size:16px;line-height:1.25;font-weight:800;
+  letter-spacing:.025em;text-transform:none;
+}
+html[data-sc-ui] header :is(.brand-title span,.brand small,h1 + p,.sc-ui-subtitle) {
+  font-family:var(--sc-font);font-size:11px;line-height:1.25;font-weight:600;
+  color:var(--sc-accent-text);letter-spacing:.06em;text-transform:uppercase;
+}
+html[data-sc-ui] header :is(.logo,.brand-logo,.sc-ui-logo) {
+  background:#020617;border:1px solid #1e293b;border-radius:12px;
+  padding:4px;display:flex;align-items:center;justify-content:center;height:auto;min-width:0;width:auto;
+}
+html[data-sc-ui] header :is(.logo img,.brand-logo img,.sc-ui-logo img,img[src$="logo.png"]) {
+  height:32px;max-height:36px;width:auto;max-width:112px;object-fit:contain;
+}
+html[data-sc-ui="acessos"] header img.logo {height:42px;width:auto;max-width:120px}
+html[data-sc-ui="acessos"] header :is(.username,.btn) {color:var(--sc-text)}
+html[data-sc-ui="acessos"] header .btn {background:var(--sc-soft);border-color:var(--sc-input-line)}
+html[data-sc-ui="acessos"] body > header {position:sticky;top:0;z-index:20}
+html[data-sc-ui="inventario_fiscal"] body > header {padding:8px 16px;gap:8px 16px}
+html[data-sc-ui="inventario_fiscal"] .sc-ui-brand {display:flex;align-items:center;gap:16px;min-width:0}
+html[data-sc-ui="inventario_fiscal"] .sc-ui-brand h1 {margin:0}
+html[data-sc-ui="clientes"] header #clientNameHeader {font-size:16px;color:var(--sc-ink)}
+/* Botoes de cabecalho: azul para atualizar, verde para exportar, ambar para acao principal. */
+html[data-sc-ui]:not([data-sc-ui="rs"]) header :is(button,a.btn,.icon-btn) {
+  font-family:var(--sc-font);font-size:12px;border-radius:var(--sc-control);
+}
+html[data-sc-ui]:not([data-sc-ui="rs"]) header :is(button[class*="px-3"],button[class*="px-4"],.btn,.icon-btn) {
+  padding:6px 12px;min-height:32px;line-height:1.25;
+}
+html[data-sc-ui] header a[title*="Voltar"] {border-radius:12px}
+html[data-sc-ui] :is(header #btnRefresh,header #refreshBtn,header #refresh,header button[onclick="fetchClientData()"]) {
+  color:var(--sc-blue-text);background:var(--sc-blue-bg);border:1px solid var(--sc-blue-line);
+  font-weight:600;border-radius:var(--sc-control);box-shadow:none;
+}
+html[data-sc-ui] :is(header #btnRefresh,header #refreshBtn,header #refresh,header button[onclick="fetchClientData()"]):hover {filter:brightness(.96)}
+html[data-sc-ui] :is(header #btnRefresh,header #refreshBtn,header #refresh) svg {width:16px;height:16px}
+html[data-sc-ui="financeiro"] #exportBtn {background:#059669;border-color:#059669;color:#fff}
+html[data-sc-ui="faturamento"] header button[onclick="exportToExcel()"] {background:#059669;color:#fff}
+html[data-sc-ui] :is(#productionDataStatus,#dataStatusBadge,#retiradaSyncBadge,#disponivelStatusBadge) {border-radius:8px}
+/* Mesmos tokens nos modulos sem Tailwind, sem tocar nas cores semanticas. */
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) {
+  --bg:var(--sc-bg);--panel:var(--sc-panel);--surface:var(--sc-panel);
+  --panel2:var(--sc-soft);--ink:var(--sc-ink);--text:var(--sc-text);--muted:var(--sc-muted);
+  --line:var(--sc-line);--border:var(--sc-line);--accent:var(--sc-accent);
+  --accentInk:var(--sc-accent-text);--accentink:var(--sc-accent-text);
+  --accentbg:var(--sc-accent-wash);--accent2:var(--sc-accent-wash);--wash:var(--sc-accent-wash);
+  --shadow:var(--sc-shadow);--nav:var(--sc-panel);
+}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) body {font-size:13px}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) :is(.panel,.card,.auth-card,dialog) {
+  border-radius:var(--sc-radius);box-shadow:var(--sc-shadow);
+}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) :is(.btn,.icon-btn,.period,.tab,dialog button,.filtergrid input,.filtergrid select,.auth-card input) {border-radius:var(--sc-control)}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) :is(.metric,.kpi) {padding:12px}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"]) :is(.metric .value,.metric strong,.kpi strong) {font-size:clamp(19px,2vw,24px);font-weight:800}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"]) :is(.kpi span,.metric .label) {font-size:11px;margin-bottom:6px;min-height:0}
+html[data-sc-ui="qualidade"] .metric {min-height:94px}
+html[data-sc-ui="acessos"] :is(.btn.accent,.row-save) {background:var(--sc-accent);border-color:var(--sc-accent);color:#020617}
+html[data-sc-ui="acessos"] header .btn:hover {border-color:var(--sc-accent)}
+/* Largura util: RS ocupa toda a tela, sem forcar largura minima nas grades. */
+html[data-sc-ui]:is([data-sc-ui="producao"],[data-sc-ui="faturamento"],[data-sc-ui="sc"],[data-sc-ui="estoque"]) body > main,
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"]) main.wrap,
+html[data-sc-ui]:is([data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) body > main {
+  width:100%;max-width:none;padding-left:16px;padding-right:16px;box-sizing:border-box;
+}
+html[data-sc-ui]:is([data-sc-ui="producao"],[data-sc-ui="faturamento"],[data-sc-ui="sc"],[data-sc-ui="estoque"]) body > main {gap:12px}
+html[data-sc-ui]:is([data-sc-ui="producao"],[data-sc-ui="faturamento"],[data-sc-ui="sc"],[data-sc-ui="estoque"]) main :is(div,section)[class~="bg-white"][class~="border"][class~="rounded-2xl"] {border-radius:var(--sc-radius);box-shadow:var(--sc-shadow)}
+/* A cor dos dados permanece intacta. Apenas as abas de navegacao ganham o padrao RS. */
+html[data-sc-ui="sc"] button.tab-btn,
+html[data-sc-ui="estoque"] button[id^="tab"][onclick^="switchTab"],
+html[data-sc-ui="qualidade"] .tabs .tab,
+html[data-sc-ui="inventario_fiscal"] .tabs button,
+html[data-sc-ui="financeiro"] .period {
+  background:var(--sc-soft);color:var(--sc-muted);border:1px solid transparent;
+  border-radius:8px;padding:6px 12px;font-size:12px;line-height:1.25;white-space:nowrap;font-weight:600;
+}
+html[data-sc-ui="sc"] button.tab-btn.tab-active,
+html[data-sc-ui="estoque"] button[id^="tab"][class~="border-amber-500"],
+html[data-sc-ui="qualidade"] .tabs .tab.active,
+html[data-sc-ui="inventario_fiscal"] .tabs button.active,
+html[data-sc-ui="financeiro"] .period.active {
+  background:var(--sc-accent);border-color:var(--sc-accent);color:#020617;font-weight:800;
+}
+html[data-sc-ui="financeiro"] .period.overdue:not(.active) {color:var(--red)}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) thead th {
+  background:var(--sc-soft);border-bottom-color:var(--sc-input-line);font-size:11px;
+  font-weight:600;letter-spacing:0;text-transform:none;padding-block:8px;
+}
+html[data-sc-ui]:is([data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) tbody td {padding-block:7px;font-size:12px}
+html[data-sc-ui="inventario_fiscal"] .grid :is(th,td).fiscal {background:color-mix(in srgb,var(--sc-accent-wash) 65%,var(--sc-panel))}
+html[data-sc-ui="sc"] thead {background:var(--sc-soft)}
+html[data-sc-ui="sc"] th {border-bottom:1px solid var(--sc-input-line);font-weight:600;text-transform:none;font-size:11px;padding-block:8px}
+html[data-sc-ui="sc"] td {padding-block:7px}
+html[data-sc-ui="estoque"] thead th {position:sticky;top:0;z-index:5;background:var(--sc-soft)}
+/* Superficies especificas do SC que antes usavam outra paleta. */
+html[data-sc-ui="sc"].dark :is([class~="dark:bg-[#070d1e]"],[class~="dark:bg-[#0b1329]"],[class~="dark:bg-[#0f172a]"]) {background-color:var(--sc-panel)}
+html[data-sc-ui="sc"].dark body {background-color:var(--sc-bg)}
+/* Portal inicial e cliente: mesma familia de componentes, sem alterar o login. */
+html[data-sc-ui="portal"] #menuBox #gridModules > * {border-radius:var(--sc-radius)}
+html[data-sc-ui="portal"] :is(#loginBox,#menuBox) {border-radius:16px}
+html[data-sc-ui="clientes"] #loginSection > div {border-radius:16px}
+html[data-sc-ui="clientes"] #loginSection > div > .bg-gradient-to-r {background:var(--sc-accent)}
+@media (max-width:700px) {
+  html[data-sc-ui]:not([data-sc-ui="rs"]) body > header > :is(.max-w-7xl,[class*="max-w-[1700px]"],.header-inner,.top-inner,.header),
+  html[data-sc-ui="clientes"] header.sticky > div,
+  html[data-sc-ui="inventario_fiscal"] body > header {padding:6px 8px;gap:6px 8px;flex-wrap:wrap}
+  html[data-sc-ui]:not([data-sc-ui="rs"]) header :is(.brand,.brand-side,.sc-ui-brand) {gap:6px;min-width:0}
+  html[data-sc-ui]:not([data-sc-ui="rs"]) header :is(.brand-title strong,.brand strong,h1) {font-size:14px}
+  html[data-sc-ui]:not([data-sc-ui="rs"]) header :is(.brand-title span,.brand small,h1 + p,.sc-ui-subtitle) {font-size:10px}
+  html[data-sc-ui]:not([data-sc-ui="rs"]) header img[src$="logo.png"] {height:27px;max-width:80px}
+  html[data-sc-ui]:not([data-sc-ui="rs"]) header :is(.head-actions,.header-actions,.actions) {gap:6px;flex-wrap:wrap}
+  html[data-sc-ui]:is([data-sc-ui="producao"],[data-sc-ui="faturamento"],[data-sc-ui="sc"],[data-sc-ui="estoque"],[data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) body > main {padding-left:8px;padding-right:8px}
+  html[data-sc-ui="portal"] :is(#menuBox,#loginBox) {padding:16px}
+}
