@@ -64,8 +64,9 @@
           <span id="retiradaSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="retiradaSyncText">RETIRADAS: CONECTANDO...</span>
         </div>
+<div id="producaoEstoqueStatusBadge" class="hidden items-center gap-2 rounded-lg border px-3 py-2 text-[11px] font-bold" role="status"></div>
 <div id="disponivelStatusBadge" class="hidden items-center gap-2 rounded-lg border px-3 py-2 text-[11px] font-bold" role="status" aria-live="polite"></div>
-<button id="btnRefresh" onclick="currentTab === 'disponivel' ? fetchDisponivelSc(true) : fetchAllData(true)" class="sc-h-btn sc-h-refresh flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold text-xs transition shadow-lg shadow-amber-500/10"><i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i><span class="sc-h-label">Atualizar</span></button></div></div>
+<button id="btnRefresh" onclick="currentTab === 'disponivel' ? atualizarEstoqueEProducao(true) : fetchAllData(true)" class="sc-h-btn sc-h-refresh flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold text-xs transition shadow-lg shadow-amber-500/10"><i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i><span class="sc-h-label">Atualizar</span></button></div></div>
 </header>
 
   <main class="max-w-[1700px] w-full mx-auto p-4 flex flex-col gap-4 flex-1">
@@ -143,6 +144,13 @@
         </select>
       </div>
 
+      <div id="wrapperFilterSituacaoEstoque" class="hidden items-center gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 min-w-[160px]">
+        <select id="filterSituacaoEstoque" onchange="render()" class="w-full text-xs bg-transparent text-slate-800 dark:text-white focus:outline-none cursor-pointer">
+          <option value="">Todas as situações</option>
+          <option value="EM ESTOQUE">Em estoque</option>
+          <option value="PRODUZINDO">Produzindo para estoque</option>
+        </select>
+      </div>
       <button onclick="clearFilters()" class="flex items-center gap-2 px-3 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 rounded-xl font-bold text-xs transition">
         <i data-lucide="filter-x" class="w-4 h-4"></i>
         Limpar
@@ -218,6 +226,56 @@
     const API_ORCAMENTO = 'https://sintercan.consultoriarf.net/estoque_sc_orc';
     const API_DISPONIVEL = 'https://sintercan.consultoriarf.net/EM_ESTOQUE';
     let rawDataDisponivel = [];
+    let rawProducaoEstoque = [];
+    const API_PRODUCAO_ESTOQUE = 'https://sintercan.consultoriarf.net/PRODUCAO';
+    let estadoProducaoEstoque = 'loading';
+    let buscandoProducaoEstoque = false;
+    let ultimaConsultaProducaoEstoque = 0;
+    let producaoEstoqueOmitidas = 0;
+    let producaoEstoqueCarregada = false;
+    const numeroProducaoEstoque = value => {
+      if (value === null || value === undefined || typeof value === 'boolean' || String(value).trim() === '') return null;
+      const n = Number(String(value).trim().replace(',', '.'));
+      return Number.isFinite(n) ? n : null;
+    };
+    function extrairProducaoEstoque(rows) {
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida de PRODUCAO.');
+      const candidatas = new Map(), conflitos = new Set();
+      let omitidas = 0;
+      for (const row of rows) {
+        if (!row || typeof row !== 'object') { omitidas++; continue; }
+        const concluido = String(row.concluido ?? '').trim().toLowerCase();
+        if (['1','true','t','sim'].includes(concluido)) continue;
+        const versao = numeroProducaoEstoque(row.versao_destinacao);
+        const solicitada = numeroProducaoEstoque(row.qtde_solicitada_estoque ?? row.qtde_destinada_estoque ?? row.qtde_restante_estoque);
+        const entregue = numeroProducaoEstoque(row.qtde_entregue_estoque ?? row.qtde_produzida_estoque);
+        if (!(versao >= 2) || solicitada === null || solicitada < 0) { omitidas++; continue; }
+        if (!(solicitada > 0)) continue;
+        if (!['0','false','f','nao','não'].includes(concluido) ||
+            entregue === null || entregue < 0) { omitidas++; continue; }
+        const saldo = Number((solicitada - entregue).toPrecision(15));
+        if (!(saldo > 0.000001)) continue;
+        const empresa = String(row.cod_empresa ?? '').trim();
+        const id = String(row.codigo_os ?? '').trim();
+        if (!empresa || !id) { omitidas++; continue; }
+        // A quantidade é por OS e destino estoque, não o total planejado da OS.
+        const item = {
+          situacao_estoque:'PRODUZINDO',
+          local:'',
+          codigo:row.codigo_interno ?? row.codigo_produto ?? '',
+          item:row.nome_produto ?? row.descricao_produto ?? row.titulo ?? '',
+          os_producao:row.n_os ?? id,
+          qtde_total:null, qtde_reservada:null, qtde_disponivel:null,
+          qtde_produzindo:saldo, reservado_para:''
+        };
+        const key = JSON.stringify([empresa,id]);
+        if (conflitos.has(key)) continue;
+        if (candidatas.has(key) && JSON.stringify(candidatas.get(key)) !== JSON.stringify(item)) {
+          candidatas.delete(key); conflitos.add(key); omitidas++;
+        } else candidatas.set(key,item);
+      }
+      return {dados:[...candidatas.values()],omitidas};
+    }
     let disponivelCarregado = false;
     let disponivelIniciado = false;
     let atualizandoDisponivel = false;
@@ -266,16 +324,21 @@
     const tabConfigs = {
       disponivel: {
         cols: [
+          { label: 'Situação', key: 'situacao_estoque' },
           { label: 'Localização', key: 'local' },
           { label: 'Código', key: 'codigo' },
           { label: 'Item', key: 'item' },
           { label: 'Qtde. Total', key: 'qtde_total', align: 'right', formatter: quantidadeSc },
           { label: 'Qtde. Reservada', key: 'qtde_reservada', align: 'right', formatter: quantidadeSc },
           { label: 'Qtde. Disponível', key: 'qtde_disponivel', align: 'right', formatter: quantidadeSc },
+          { label: 'Qtde. Produzindo', key: 'qtde_produzindo', align: 'right', formatter: quantidadeSc },
+          { label: 'OS Produção', key: 'os_producao' },
           { label: 'Reservado para', key: 'reservado_para' }
         ],
-        source: () => rawDataDisponivel,
-        filter: item => Number.isFinite(Number(item.qtde_disponivel)) && Number(item.qtde_disponivel) > 0,
+        source: () => [...rawDataDisponivel,...rawProducaoEstoque],
+        filter: item => item.situacao_estoque === 'PRODUZINDO'
+          ? Number(item.qtde_produzindo) > 0
+          : Number.isFinite(Number(item.qtde_disponivel)) && Number(item.qtde_disponivel) > 0,
         defaultSort: 'codigo'
       },
       estoque: {
@@ -729,7 +792,8 @@ function getRowClass(row,index){
 
     function aplicarDisponivelSc(dados) {
       if (!Array.isArray(dados)) throw new Error('Resposta inválida de EM_ESTOQUE.');
-      rawDataDisponivel = dados.filter(item => item && tabConfigs.disponivel.filter(item));
+      rawDataDisponivel = dados.filter(item => item && Number.isFinite(Number(item.qtde_disponivel)) && Number(item.qtde_disponivel) > 0)
+        .map(item => ({...item, situacao_estoque:'EM ESTOQUE', qtde_produzindo:null, os_producao:''}));
       disponivelCarregado = true;
       if (currentTab === 'disponivel') {
         populateDropdowns();
@@ -800,9 +864,61 @@ function getRowClass(row,index){
       }
     }
 
+    function statusProducaoEstoqueSc() {
+      const badge = document.getElementById('producaoEstoqueStatusBadge');
+      const config = {
+        loading:['border-amber-300 text-amber-700 dark:text-amber-400','PRODUÇÃO: ATUALIZANDO...'],
+        api:['border-emerald-300 text-emerald-700 dark:text-emerald-400','PRODUÇÃO: API'],
+        parcial:['border-amber-300 text-amber-700 dark:text-amber-400','PRODUÇÃO: DADOS INCOMPLETOS'],
+        error:['border-rose-300 text-rose-700 dark:text-rose-400','PRODUÇÃO: INDISPONÍVEL']
+      };
+      const [classes,label] = config[estadoProducaoEstoque];
+      badge.className = (currentTab === 'disponivel' ? 'inline-flex' : 'hidden') +
+        ' items-center gap-2 rounded-lg border px-3 py-2 text-[11px] font-bold ' + classes;
+      badge.textContent = label;
+      badge.title = estadoProducaoEstoque === 'parcial' ? producaoEstoqueOmitidas + ' registro(s) sem informações suficientes ou inconsistentes foram desconsiderados.' : '';
+    }
+
+    async function fetchProducaoEstoqueSc() {
+      if (buscandoProducaoEstoque) return;
+      buscandoProducaoEstoque = true;
+      ultimaConsultaProducaoEstoque = Date.now();
+      estadoProducaoEstoque = 'loading';
+      statusProducaoEstoqueSc();
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(),45000);
+      try {
+        const res = await fetch(API_PRODUCAO_ESTOQUE,{cache:'no-store',signal:controller.signal});
+        if (!res.ok) throw new Error('PRODUCAO: HTTP ' + res.status);
+        const rows = await res.json();
+        const resultado = extrairProducaoEstoque(rows);
+        rawProducaoEstoque = resultado.dados;
+        producaoEstoqueOmitidas = resultado.omitidas;
+        producaoEstoqueCarregada = true;
+        estadoProducaoEstoque = resultado.omitidas ? 'parcial' : 'api';
+      } catch (err) {
+        console.error('Falha ao consultar produção para estoque:',err);
+        // Não manter saldos de produção antigos ao lado do estoque atual.
+        rawProducaoEstoque = [];
+        producaoEstoqueCarregada = false;
+        estadoProducaoEstoque = 'error';
+      } finally {
+        clearTimeout(timer);
+        buscandoProducaoEstoque = false;
+        statusProducaoEstoqueSc();
+        if (currentTab === 'disponivel') { populateDropdowns(); render(); }
+      }
+    }
+
+    function atualizarEstoqueEProducao(manual = false) {
+      return Promise.allSettled([fetchDisponivelSc(manual),fetchProducaoEstoqueSc()]);
+    }
+
     function atualizarDisponivelSeNecessario() {
       if (currentTab === 'disponivel' && disponivelIniciado && !atualizandoDisponivel &&
           ultimaConsultaDisponivel && Date.now() - ultimaConsultaDisponivel >= SC_REFRESH_MS) fetchDisponivelSc();
+      if (currentTab === 'disponivel' && !buscandoProducaoEstoque &&
+          (!ultimaConsultaProducaoEstoque || Date.now() - ultimaConsultaProducaoEstoque >= SC_REFRESH_MS)) fetchProducaoEstoqueSc();
     }
 
     async function iniciarSc() {
@@ -885,7 +1001,7 @@ function getRowClass(row,index){
       if (currentTab === 'disponivel') {
         const el = document.getElementById('filterProduto');
         const selecionado = el.value;
-        const valores = [...new Set(rawDataDisponivel.map(i => String(i.codigo ?? '')).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt-BR',{numeric:true}));
+        const valores = [...new Set([...rawDataDisponivel,...rawProducaoEstoque].map(i => String(i.codigo ?? '')).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt-BR',{numeric:true}));
         el.replaceChildren(new Option('Cód. Produto (Todos)', ''));
         valores.forEach(v => el.add(new Option(v,v)));
         if (valores.includes(selecionado)) el.value = selecionado;
@@ -934,11 +1050,14 @@ function getRowClass(row,index){
       document.getElementById('wrapperFilterRetirada').classList.toggle('hidden', tab !== 'orcamento');
       const estoqueLivre = tab === 'disponivel';
       document.getElementById('wrapperFilterCliente').classList.toggle('hidden', estoqueLivre);
+      document.getElementById('wrapperFilterSituacaoEstoque').classList.toggle('hidden', !estoqueLivre);
+      document.getElementById('wrapperFilterSituacaoEstoque').classList.toggle('flex', estoqueLivre);
+      statusProducaoEstoqueSc();
       document.getElementById('searchInput').placeholder = estoqueLivre ?
-        'Pesquisar código, item, localização ou reserva...' : 'Pesquisar qualquer coisa (OS, Pedido, SC, Título, Cliente...)';
+        'Pesquisar código, item, OS, localização ou reserva...' : 'Pesquisar qualquer coisa (OS, Pedido, SC, Título, Cliente...)';
       document.getElementById('dataStatusBadge').classList.toggle('hidden', estoqueLivre);
       document.getElementById('retiradaSyncBadge').classList.toggle('hidden', estoqueLivre);
-      for (const id of ['kpiQtdSolicitada','kpiQtdDisponivel','kpiQtdProduzindo']) {
+      for (const id of ['kpiQtdSolicitada']) {
         document.getElementById(id).parentElement.parentElement.classList.toggle('hidden', estoqueLivre);
       }
       statusDisponivelSc(estadoDisponivel);
@@ -979,7 +1098,7 @@ function getRowClass(row,index){
       const cliVal = document.getElementById('filterCliente').value;
 
       if (search && currentTab === 'disponivel') {
-        filtered = filtered.filter(i => ['codigo','item','local','reservado_para'].some(k =>
+        filtered = filtered.filter(i => ['codigo','item','local','reservado_para','os_producao','situacao_estoque'].some(k =>
           String(i[k] ?? '').toLowerCase().includes(search)));
       } else if (search) {
         filtered = filtered.filter(i => 
@@ -996,6 +1115,8 @@ function getRowClass(row,index){
 
       if (currentTab === 'disponivel') {
         if (prodVal) filtered = filtered.filter(i => String(i.codigo) === prodVal);
+        const situacao = document.getElementById('filterSituacaoEstoque').value;
+        if (situacao) filtered = filtered.filter(i => i.situacao_estoque === situacao);
       } else {
         if (osVal && currentTab !== 'orcamento') filtered = filtered.filter(i => String(i.n_os) === osVal);
         if (prodVal) filtered = filtered.filter(i => i.codigo_interno === prodVal);
@@ -1026,6 +1147,14 @@ function getRowClass(row,index){
       document.getElementById('kpiQtdDisponivel').textContent = filtered.reduce((a, b) => a + (Number(b.qtde_disponivel) || 0), 0);
       document.getElementById('kpiQtdProduzindo').textContent = filtered.reduce((a, b) => a + (Number(b.qtde_produzindo) || 0), 0);
       document.getElementById('totalCount').textContent = filtered.length;
+      const labelEstoque = document.getElementById('kpiQtdDisponivel').previousElementSibling;
+      const labelProducao = document.getElementById('kpiQtdProduzindo').previousElementSibling;
+      labelEstoque.textContent = currentTab === 'disponivel' ? 'REGISTROS EM ESTOQUE' : 'QUANTIDADE DISPONÍVEL';
+      labelProducao.textContent = currentTab === 'disponivel' ? 'OS PRODUZINDO PARA ESTOQUE' : 'EM PRODUÇÃO';
+      if (currentTab === 'disponivel') {
+        document.getElementById('kpiQtdDisponivel').textContent = disponivelCarregado ? filtered.filter(i=>i.situacao_estoque==='EM ESTOQUE').length : '—';
+        document.getElementById('kpiQtdProduzindo').textContent = producaoEstoqueCarregada ? filtered.filter(i=>i.situacao_estoque==='PRODUZINDO').length : '—';
+      }
 
       document.getElementById('tableHeader').innerHTML = config.cols.map(c => {
         if (c.type === 'checkbox') return `<th class="text-center text-slate-500 dark:text-slate-400">${c.label}</th>`;
@@ -1044,12 +1173,19 @@ function getRowClass(row,index){
         <tr class="${getRowClass(row, index)} hover:bg-slate-100 dark:hover:bg-[#1e293b] transition">
           ${config.cols.map(c => {
             if (c.type === 'checkbox') return renderRetiradaCell(row);
+            if (currentTab === 'disponivel' && c.key === 'situacao_estoque') {
+              const produzindo = row.situacao_estoque === 'PRODUZINDO';
+              return '<td><span class="inline-flex rounded-lg px-2 py-1 font-bold border ' +
+                (produzindo ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25' :
+                  'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25') +
+                '">' + (produzindo ? 'PRODUZINDO' : 'EM ESTOQUE') + '</span></td>';
+            }
             let val = row[c.key] !== null && row[c.key] !== undefined ? row[c.key] : '';
             if (c.formatter) val = c.formatter(val);
             if (currentTab === 'disponivel') val = escaparDisponivel(val);
 
             return `
-              <td class="${currentTab === 'disponivel' && c.key === 'qtde_disponivel' ? 'text-right font-mono font-bold text-emerald-700 dark:text-emerald-400' : c.align === 'right' ? 'text-right font-mono text-amber-600 dark:text-amber-400' : 'text-left text-slate-700 dark:text-slate-200'}">
+              <td class="${currentTab === 'disponivel' && c.key === 'qtde_disponivel' ? 'text-right font-mono font-bold text-emerald-700 dark:text-emerald-400' : currentTab === 'disponivel' && c.key === 'qtde_produzindo' ? 'text-right font-mono font-bold text-indigo-700 dark:text-indigo-300' : c.align === 'right' ? 'text-right font-mono text-amber-600 dark:text-amber-400' : 'text-left text-slate-700 dark:text-slate-200'}">
                 ${val}
               </td>
             `;
@@ -1058,9 +1194,11 @@ function getRowClass(row,index){
       `).join('');
 
       if (currentTab === 'disponivel' && !filtered.length) {
-        const mensagem = !disponivelCarregado ?
-          (estadoDisponivel === 'error' ? 'Não foi possível consultar o estoque. Use Atualizar Dados para tentar novamente.' : 'Carregando estoque disponível...') :
-          'Nenhum item com quantidade disponível maior que zero para os filtros selecionados.';
+        const mensagem = estadoDisponivel === 'loading' || estadoProducaoEstoque === 'loading'
+          ? 'Carregando estoque e produção...'
+          : !disponivelCarregado || !producaoEstoqueCarregada || estadoProducaoEstoque === 'parcial'
+            ? 'Nenhum registro confirmado para os filtros. Há dados indisponíveis ou incompletos.'
+            : 'Nenhum registro para os filtros selecionados.';
         document.getElementById('tableBody').innerHTML = '<tr><td colspan="' + config.cols.length + '" class="text-center text-slate-500 py-8">' + mensagem + '</td></tr>';
       }
 
@@ -1084,6 +1222,7 @@ function getRowClass(row,index){
       document.getElementById('filterProduto').value = '';
       document.getElementById('filterCliente').value = '';
       document.getElementById('filterRetirada').value = '';
+      document.getElementById('filterSituacaoEstoque').value = '';
       sortColumn = tabConfigs[currentTab].defaultSort;
       sortDirection = 'asc';
       render();
