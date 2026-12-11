@@ -234,6 +234,13 @@
                     hasAccess: Number(user.u_rs) === 1
                 },
                 {
+                    key: 'u_elaboracao',
+                    label: 'Inventário Fiscal',
+                    url: './inventario_fiscal/',
+                    icon: 'clipboard-list',
+                    hasAccess: ['1','true','t'].includes(String(user.u_elaboracao).trim().toLowerCase())
+                },
+                {
                     key: 'u_custos',
                     label: 'Custos',
                     url: './custos/',
