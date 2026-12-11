@@ -673,8 +673,8 @@
             #materialLayoutOptions { -webkit-overflow-scrolling: touch; touch-action: pan-y; }
         }
     </style>
-    <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs1">
-    <script src="../assets/sintercan-ui.js?v=20261211-rs1" defer></script>
+    <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs2">
+    <script src="../assets/sintercan-ui.js?v=20261211-rs2" defer></script>
 </head>
 <body class="h-screen flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 overflow-hidden transition-colors duration-200">
 
@@ -753,59 +753,39 @@
         </div>
     </div>
 
-    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 shadow-md flex-shrink-0">
-        <div class="rs-header-row w-full px-4 py-2 flex justify-between items-center gap-4">
-            <div class="rs-brand flex items-center gap-4">
-                <button onclick="goBack()" class="p-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl transition border border-slate-300 dark:border-slate-700 flex items-center justify-center cursor-pointer" title="Voltar ao Menu">
-                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
-                </button>
-                
-                <div class="rs-brand-logo flex items-center justify-center p-1 bg-slate-950 rounded-xl border border-slate-800 shadow-inner">
-                    <img src="../logo.png" alt="Logo" class="h-8 max-h-9 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                    <div class="hidden p-2 bg-amber-500 rounded-xl text-slate-950 font-bold items-center justify-center">
-                        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-                    </div>
-                </div>
-
-                <div>
-                    <h1 class="rs-brand-title text-base font-extrabold tracking-wide text-slate-900 dark:text-white leading-tight">Sintercan</h1>
-                    <p id="headerSubtitle" class="rs-brand-subtitle text-[11px] text-amber-600 dark:text-amber-400 font-semibold uppercase tracking-wider">Dashboard RS</p>
-                </div>
-            </div>
-
-            <div class="rs-actions flex items-center gap-2">
-                <button id="btnMobileFilters" onclick="toggleMobileFilters()" class="rs-action-btn sm:hidden p-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center" title="Mostrar/ocultar filtros" aria-label="Mostrar ou ocultar filtros" aria-expanded="false"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></button>
+    <header class="sc-header bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 shadow-md flex-shrink-0">
+<div class="sc-h-row rs-header-row"><div class="sc-h-brand rs-brand"><button type="button" onclick="goBack()" class="sc-h-back" title="Voltar ao Menu" aria-label="Voltar ao Menu"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg></button><div class="sc-h-logo rs-brand-logo"><img src="../logo.png" alt="Consultoria RF"></div><div class="sc-h-identity"><h1 class="sc-h-title rs-brand-title">Sintercan</h1><p class="sc-h-subtitle rs-brand-subtitle" id="headerSubtitle">Dashboard RS</p></div></div><div class="rs-actions sc-h-actions flex items-center gap-2">
+                <button id="btnMobileFilters" onclick="toggleMobileFilters()" class="sc-h-btn sc-h-icon rs-action-btn sm:hidden p-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center" title="Mostrar/ocultar filtros" aria-label="Mostrar ou ocultar filtros" aria-expanded="false"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></button>
                 <div id="dataStatusBadge" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap" title="Status dos dados">
                     <span id="dataStatusDot" class="w-2 h-2 rounded-full bg-amber-500 rs-data-pulse"></span>
                     <span id="dataStatusText">Carregando...</span>
                     <span id="dataStatusShort" class="hidden">...</span>
                 </div>
-                <button id="btnRefreshData" onclick="refreshCurrentData(true)" class="rs-action-btn px-3 py-1.5 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 dark:hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-semibold rounded-lg transition text-xs flex items-center gap-1.5 border border-sky-200 dark:border-sky-500/30 cursor-pointer" title="Buscar novamente os dados da API e atualizar o cache local">
+                <button id="btnRefreshData" onclick="refreshCurrentData(true)" class="sc-h-btn sc-h-refresh rs-action-btn px-3 py-1.5 bg-sky-50 dark:bg-sky-500/10 hover:bg-sky-100 dark:hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 font-semibold rounded-lg transition text-xs flex items-center gap-1.5 border border-sky-200 dark:border-sky-500/30 cursor-pointer" title="Buscar novamente os dados da API e atualizar o cache local">
                     <i id="refreshIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
                     <span class="rs-action-label">Atualizar</span>
                 </button>
-                <button id="btnClearFilters" onclick="resetAllFilters()" class="rs-action-btn px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-lg transition text-xs flex items-center gap-1.5 border border-slate-300 dark:border-slate-700 cursor-pointer">
+                <button id="btnClearFilters" onclick="resetAllFilters()" class="sc-h-btn sc-h-secondary rs-action-btn px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold rounded-lg transition text-xs flex items-center gap-1.5 border border-slate-300 dark:border-slate-700 cursor-pointer">
                     <i data-lucide="filter-x" class="w-4 h-4 text-amber-500 dark:text-amber-400"></i>
                     <span class="rs-action-label">Limpar Filtros</span>
                 </button>
-                <button id="btnExport" onclick="exportToExcel()" class="rs-action-btn px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-600/10 cursor-pointer">
+                <button id="btnExport" onclick="exportToExcel()" class="sc-h-btn sc-h-export rs-action-btn px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg transition text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-600/10 cursor-pointer">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
                     <span id="btnExportText" class="rs-action-label">Exportar Excel</span>
                 </button>
-                <button id="btnInstallApp" onclick="installPwaApp()" class="rs-action-btn px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg transition text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/10 cursor-pointer" title="Instalar como aplicativo no computador ou celular">
+                <button id="btnInstallApp" onclick="installPwaApp()" class="sc-h-btn sc-h-primary rs-action-btn px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg transition text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/10 cursor-pointer" title="Instalar como aplicativo no computador ou celular">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span id="btnInstallAppText" class="rs-action-label">Instalar App</span>
                 </button>
-                <button id="btnMobileActions" onclick="toggleMobileActionsMenu()" class="rs-action-btn hidden sm:hidden p-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg border border-slate-300 dark:border-slate-700 items-center justify-center" title="Mais ações" aria-label="Mais ações" aria-expanded="false"><i data-lucide="ellipsis-vertical" class="w-4 h-4"></i></button>
+                <button id="btnMobileActions" onclick="toggleMobileActionsMenu()" class="sc-h-btn sc-h-icon rs-action-btn hidden sm:hidden p-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg border border-slate-300 dark:border-slate-700 items-center justify-center" title="Mais ações" aria-label="Mais ações" aria-expanded="false"><i data-lucide="ellipsis-vertical" class="w-4 h-4"></i></button>
                 <div id="mobileActionsMenu" class="hidden rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-sm">
                     <button onclick="closeMobileActionsMenu(); refreshCurrentData(true)" class="w-full px-3 py-3 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800"><i data-lucide="refresh-cw" class="w-4 h-4 text-sky-500"></i><span>Atualizar dados</span></button>
                     <button onclick="closeMobileActionsMenu(); resetAllFilters()" class="w-full px-3 py-3 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800 border-t border-slate-100 dark:border-slate-800"><i data-lucide="filter-x" class="w-4 h-4 text-amber-500"></i><span>Limpar filtros</span></button>
                     <button onclick="closeMobileActionsMenu(); exportToExcel()" class="w-full px-3 py-3 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800 border-t border-slate-100 dark:border-slate-800"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-500"></i><span>Exportar Excel</span></button>
                     <button onclick="closeMobileActionsMenu(); installPwaApp()" class="w-full px-3 py-3 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800 border-t border-slate-100 dark:border-slate-800"><i data-lucide="download" class="w-4 h-4 text-amber-500"></i><span>Instalar aplicativo</span></button>
                 </div>
-            </div>
-        </div>
-    </header>
+            </div></div>
+</header>
 
     <section id="filterSection" class="bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 p-2.5 flex-shrink-0">
         <div id="globalSearchShell" class="w-full">

@@ -155,3 +155,124 @@ html[data-sc-ui="clientes"] #loginSection > div > .bg-gradient-to-r {background:
   html[data-sc-ui]:is([data-sc-ui="producao"],[data-sc-ui="faturamento"],[data-sc-ui="sc"],[data-sc-ui="estoque"],[data-sc-ui="financeiro"],[data-sc-ui="qualidade"],[data-sc-ui="inventario_fiscal"],[data-sc-ui="acessos"]) body > main {padding-left:8px;padding-right:8px}
   html[data-sc-ui="portal"] :is(#menuBox,#loginBox) {padding:16px}
 }
+
+/* RS2: um componente de cabecalho, com a mesma geometria em todos os modulos.
+   Nenhum seletor depende do framework local; os estados hidden continuam soberanos. */
+html[data-sc-ui] header.sc-header {
+  position:sticky;top:0;z-index:50;display:block;flex-shrink:0;
+  box-sizing:border-box;width:100%;margin:0;padding:0!important;
+  background:var(--sc-panel)!important;color:var(--sc-ink)!important;
+  border:0;border-bottom:1px solid var(--sc-line);
+  box-shadow:0 1px 3px rgb(15 23 42 / .08);
+}
+html[data-sc-ui] header.sc-header .sc-h-row {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:nowrap;gap:16px;width:100%;max-width:none;margin:0;
+  padding:8px 16px;min-height:60px;
+}
+html[data-sc-ui] :is(header.sc-header,.sc-h-menu) .sc-h-brand {
+  display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 auto;
+}
+html[data-sc-ui] header.sc-header .sc-h-back {
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;
+  width:36px;height:36px;padding:0;margin:0;box-sizing:border-box;
+  border:1px solid var(--sc-input-line);border-radius:12px;background:var(--sc-soft);
+  color:var(--sc-text);text-decoration:none;cursor:pointer;
+}
+html[data-sc-ui] :is(header.sc-header,.sc-h-menu) .sc-h-logo {
+  display:flex;align-items:center;justify-content:center;flex:0 0 124px;
+  box-sizing:border-box;width:124px;height:42px;padding:4px;margin:0;
+  background:#020617;border:1px solid #1e293b;border-radius:12px;
+}
+html[data-sc-ui] :is(header.sc-header,.sc-h-menu) .sc-h-logo img {
+  display:block;width:114px!important;height:32px!important;max-width:114px!important;
+  max-height:32px!important;object-fit:contain;
+}
+html[data-sc-ui] :is(header.sc-header,.sc-h-menu) .sc-h-identity {min-width:0;overflow:hidden}
+html[data-sc-ui] :is(header.sc-header,.sc-h-menu) .sc-h-title {
+  margin:0!important;padding:0;font-family:var(--sc-font);font-size:16px!important;
+  line-height:20px!important;font-weight:800;letter-spacing:.025em;text-transform:none;
+  color:var(--sc-ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-sc-ui] :is(header.sc-header,.sc-h-menu) .sc-h-subtitle {
+  margin:0!important;padding:0;font-family:var(--sc-font);font-size:11px!important;
+  line-height:14px!important;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--sc-accent-text)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+html[data-sc-ui] header.sc-header .sc-h-actions {
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;
+  margin-left:auto;flex:0 1 auto;position:relative;
+}
+html[data-sc-ui] header.sc-header .sc-h-actions:empty {display:none}
+html[data-sc-ui] header.sc-header .sc-h-btn {
+  align-items:center;justify-content:center;gap:6px;box-sizing:border-box;
+  height:34px;min-height:34px;padding:0 12px!important;margin:0;
+  font-family:var(--sc-font);font-size:12px!important;font-weight:600;
+  line-height:1.25;white-space:nowrap;border:1px solid var(--sc-input-line);
+  border-radius:8px!important;background:var(--sc-soft);color:var(--sc-text);
+  box-shadow:none!important;cursor:pointer;text-decoration:none;
+}
+html[data-sc-ui] header.sc-header .sc-h-btn:not(.hidden):not([hidden]):not(.sm\:hidden) {display:inline-flex}
+html[data-sc-ui] header.sc-header .sc-h-icon {width:34px;min-width:34px;padding:0!important}
+html[data-sc-ui] header.sc-header .sc-h-btn svg,html[data-sc-ui] header.sc-header .sc-h-btn i {width:16px;height:16px;flex:none}
+html[data-sc-ui] header.sc-header .sc-h-refresh {background:var(--sc-blue-bg)!important;color:var(--sc-blue-text)!important;border-color:var(--sc-blue-line)!important}
+html[data-sc-ui] header.sc-header .sc-h-export {background:#059669!important;color:#fff!important;border-color:#059669!important}
+html[data-sc-ui] header.sc-header .sc-h-primary {background:#f59e0b!important;color:#020617!important;border-color:#f59e0b!important}
+html[data-sc-ui] header.sc-header .sc-h-danger {background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}
+html[data-sc-ui] header.sc-header .sc-h-btn:disabled {opacity:.5;cursor:not-allowed}
+html[data-sc-ui] header.sc-header :is(.sc-h-btn,.sc-h-back):not(:disabled):hover {filter:brightness(.96)}
+html[data-sc-ui] header.sc-header :is(#dataStatusBadge,#productionDataStatus,#retiradaSyncBadge,#disponivelStatusBadge,#stamp) {
+  box-sizing:border-box;align-items:center;gap:6px;height:34px;padding:0 10px!important;
+  font-family:var(--sc-font);font-size:11px!important;font-weight:700;
+  border-radius:8px!important;white-space:nowrap;line-height:1.25;
+}
+html[data-sc-ui] header.sc-header #stamp {display:inline-flex;color:var(--sc-muted);background:var(--sc-soft);border:1px solid var(--sc-line)}
+html[data-sc-ui] header.sc-header :is(#userName,#logged-user) {font-size:11px;font-weight:600;color:var(--sc-muted);white-space:nowrap}
+html[data-sc-ui] header.sc-header .sc-h-calendar {
+  display:flex;align-items:center;justify-content:center;gap:6px;flex:none;
+  height:38px;box-sizing:border-box;padding:3px 5px;border:1px solid var(--sc-input-line);
+  border-radius:10px;background:var(--sc-soft);box-shadow:none;
+}
+html[data-sc-ui] header.sc-header .sc-h-calendar-arrow {
+  display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;padding:0;border:0;background:transparent;border-radius:7px;color:var(--sc-text);cursor:pointer;
+}
+html[data-sc-ui] header.sc-header .sc-h-calendar-arrow svg {width:16px;height:16px}
+html[data-sc-ui] header.sc-header .sc-h-month {display:flex;align-items:center;gap:6px;min-width:0}
+html[data-sc-ui] header.sc-header .sc-h-month svg {width:16px;height:16px;color:var(--sc-accent)}
+html[data-sc-ui] header.sc-header #currentMonthYearLabel {font-size:12px;font-weight:700;color:var(--sc-ink);min-width:118px;text-align:center;letter-spacing:0}
+html[data-sc-ui] header.sc-header .sc-h-today {
+  height:28px;padding:0 9px!important;margin:0;border:1px solid var(--sc-input-line);
+  border-radius:7px;background:var(--sc-panel);color:var(--sc-text);font-size:11px;font-weight:600;
+}
+html[data-sc-ui] header.sc-header :is([hidden],.hidden) {display:none!important}
+html[data-sc-ui="rs"] header.sc-header #mobileActionsMenu:not(.hidden) {display:block}
+@media(min-width:1100px) {
+  html[data-sc-ui]:is([data-sc-ui="producao"],[data-sc-ui="faturamento"]) header.sc-header .sc-h-row {
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  }
+  html[data-sc-ui]:is([data-sc-ui="producao"],[data-sc-ui="faturamento"]) header.sc-header .sc-h-actions {justify-self:end}
+}
+@media(max-width:1099px) and (min-width:640px) {
+  html[data-sc-ui] header.sc-header .sc-h-row {flex-wrap:wrap;gap:8px}
+  html[data-sc-ui] header.sc-header .sc-h-actions {flex-wrap:wrap}
+}
+@media(max-width:639px) {
+  html[data-sc-ui] header.sc-header .sc-h-row {min-height:48px;padding:6px 8px!important;gap:6px!important;flex-wrap:wrap}
+  html[data-sc-ui] header.sc-header .sc-h-brand {gap:6px!important;flex:1 1 auto}
+  html[data-sc-ui] header.sc-header .sc-h-logo {display:none!important}
+  html[data-sc-ui] header.sc-header .sc-h-back {width:34px;height:34px;flex-basis:34px;border-radius:10px}
+  html[data-sc-ui] header.sc-header .sc-h-title {font-size:13px!important;line-height:16px!important}
+  html[data-sc-ui] header.sc-header .sc-h-subtitle {font-size:9px!important;line-height:12px!important;max-width:180px}
+  html[data-sc-ui] header.sc-header .sc-h-actions {gap:5px;flex-wrap:wrap}
+  html[data-sc-ui] header.sc-header .sc-h-btn {padding:0 8px!important;font-size:11px!important}
+  html[data-sc-ui] header.sc-header .sc-h-icon {padding:0!important}
+  html[data-sc-ui] header.sc-header :is(#userName,#logged-user) {display:none}
+  html[data-sc-ui]:not([data-sc-ui="rs"]) header.sc-header .sc-h-actions {flex:1 1 auto}
+  html[data-sc-ui] header.sc-header .sc-h-calendar {order:3;flex:1 1 100%;height:36px}
+  html[data-sc-ui="rs"] header.sc-header .sc-h-row {flex-wrap:nowrap!important;padding:5px 7px!important}
+  html[data-sc-ui="rs"] header.sc-header .sc-h-actions {flex:0 0 auto;flex-wrap:nowrap;gap:4px!important}
+  html[data-sc-ui="rs"] header.sc-header #dataStatusBadge {padding:4px!important;font-size:8.5px!important}
+  html[data-sc-ui="rs"] header.sc-header :is(#btnMobileFilters,#btnMobileActions) {display:flex!important;padding:0!important}
+  html[data-sc-ui="rs"] header.sc-header :is(#btnRefreshData,#btnClearFilters,#btnExport,#btnInstallApp) {display:none!important}
+}

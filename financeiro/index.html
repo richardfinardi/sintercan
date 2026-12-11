@@ -10,24 +10,15 @@
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="./app.js?v=20261113-4" defer></script>
-    <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs1">
-    <script src="../assets/sintercan-ui.js?v=20261211-rs1" defer></script>
+    <link rel="stylesheet" href="../assets/sintercan.css?v=20261211-rs2">
+    <script src="../assets/sintercan-ui.js?v=20261211-rs2" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap top-inner">
-      <div class="brand">
-        <a href="../" class="icon-btn" title="Voltar ao portal" aria-label="Voltar ao portal">←</a>
-        <div class="logo"><img src="../logo.png" alt="Sintercan"></div>
-        <div><strong>Sintercan</strong><small>Financeiro · Contas a pagar e pagas</small></div>
-      </div>
-      <div class="head-actions">
-        <span id="userName" class="muted hide-sm"></span>
-        <button type="button" id="themeBtn" class="icon-btn" title="Alternar tema">◐</button>
-        <button type="button" id="refreshBtn" class="btn primary" disabled>↻ Atualizar</button>
-      </div>
-    </div>
-  </header>
+  <header class="sc-header topbar">
+<div class="sc-h-row"><div class="sc-h-brand"><a href="../" class="sc-h-back" title="Voltar ao Menu" aria-label="Voltar ao Menu"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg></a><div class="sc-h-logo"><img src="../logo.png" alt="Consultoria RF"></div><div class="sc-h-identity"><h1 class="sc-h-title">Sintercan</h1><p class="sc-h-subtitle">Financeiro · Contas a pagar e pagas</p></div></div><div class="sc-h-actions"><span id="userName" class="muted hide-sm"></span>
+<button type="button" id="themeBtn" class="sc-h-btn sc-h-icon icon-btn" title="Alternar tema" aria-label="Alternar tema"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></button>
+<button type="button" id="refreshBtn" class="sc-h-btn sc-h-refresh btn primary" disabled><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.5-2L20 12M4 12l2.4 6A7 7 0 0 0 18 16"/></svg><span class="sc-h-label">Atualizar</span></button></div></div>
+</header>
 
   <main class="wrap page">
     <section id="startup" class="panel startup" role="status">Validando sua permissão no financeiro...</section>
