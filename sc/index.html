@@ -262,7 +262,7 @@
         const item = {
           situacao_estoque:'PRODUZINDO',
           local:'',
-          codigo:row.codigo_interno ?? row.codigo_produto ?? '',
+          codigo:[row.sc, row.codigo_interno, row.codigo_produto].map(v => String(v ?? '').trim()).find(Boolean) || '',
           item:row.nome_produto ?? row.descricao_produto ?? row.titulo ?? '',
           os_producao:row.n_os ?? id,
           qtde_total:null, qtde_reservada:null, qtde_disponivel:null,
