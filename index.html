@@ -23,7 +23,7 @@
 
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="./assets/sintercan.css?v=20261211-rs2">
-    <script src="./assets/sintercan-ui.js?v=20261211-dg1" defer></script>
+    <script src="./assets/sintercan-ui.js?v=20261211-dg4" defer></script>
 </head>
 <body class="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col justify-center items-center p-4 transition-colors duration-200 relative">
 
@@ -90,6 +90,8 @@
         const API_URL = 'https://sintercan.consultoriarf.net';
         const FISCAL_SESSION = 'sintercan_fiscal_session';
         const openFiscal = new URLSearchParams(location.search).get('fiscal') === '1';
+        const openDashboard = new URLSearchParams(location.search).get('dashboard') === '1';
+        function isGestor(user) { return ['1','true','t'].includes(String(user?.u_gestor ?? '').trim().toLowerCase()); }
         function clearFiscalSession() {
             const t = sessionStorage.getItem(FISCAL_SESSION);
             sessionStorage.removeItem(FISCAL_SESSION);
@@ -120,6 +122,11 @@
 
         async function checkSession() {
             const userData = localStorage.getItem('sintercan_user');
+            if (openDashboard) {
+                try { const u=JSON.parse(userData || 'null'); if(u) document.getElementById('userInput').value=u.nome || ''; } catch (_) {}
+                document.getElementById('passInput').focus();
+                return;
+            }
             if (openFiscal) {
                 if (sessionStorage.getItem(FISCAL_SESSION)) {
                     location.replace('./inventario_fiscal/');
@@ -181,6 +188,13 @@
                 if (data.fiscal_access_token) sessionStorage.setItem(FISCAL_SESSION, data.fiscal_access_token);
                 delete data.fiscal_access_token;
                 localStorage.setItem('sintercan_user', JSON.stringify(data));
+                document.getElementById('passInput').value = '';
+                if (openDashboard) {
+                    if (!isGestor(data)) throw new Error('Dashboard exclusivo de gestores.');
+                    if (!sessionStorage.getItem(FISCAL_SESSION)) throw new Error('A API não retornou a sessão compartilhada do portal.');
+                    location.replace('./dashboard/');
+                    return;
+                }
                 if (openFiscal && sessionStorage.getItem(FISCAL_SESSION)) {
                     location.replace('./inventario_fiscal/');
                     return;
@@ -201,9 +215,8 @@
             document.getElementById('loginBox').classList.add('hidden');
             document.getElementById('menuBox').classList.remove('hidden');
             document.getElementById('lblUser').innerText = user.nome;
-            // O link é apenas apresentação. A API administrativa exige
-            // nova autenticação CPS e confirma U_GESTOR no banco a cada operação.
-            const gestor = Number(user.u_gestor) === 1;
+            // A API gerencial reutiliza a sessão do login oficial e confirma U_GESTOR no banco.
+            const gestor = isGestor(user);
             const acessoLink = document.getElementById('gerenciarAcessosLink');
             acessoLink.classList.toggle('hidden', !gestor);
             acessoLink.classList.toggle('inline-flex', gestor);
