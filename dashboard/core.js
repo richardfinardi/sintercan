@@ -752,7 +752,7 @@ function materialClienteIsOverdue(item) {
     const due = materialClienteDateKey(item.previsao_entrega);
     return !!due && due < materialClienteDateKey(new Date());
 }
-return {pedidos:data=>{const rows=list(data).filter(r=>parseFloat(r.qtde_a_faturar||0)>0);return {carteira:rows.reduce((s,r)=>s+parseFloat(r.vl_a_faturar||0),0),atrasado:rows.filter(r=>normalizeSearchText(r.prazo_status).includes("atras")).length}},vendas:(data,m)=>list(data).filter(r=>monthOf(parseDate(r.dt_aprovacao||r.dt_previsao_entrega))===m).reduce((s,r)=>s+parseFloat(r.vl_total||0),0),material:data=>list(data).filter(materialClienteIsOverdue).length};
+return {pedidos:data=>{const rows=list(data).filter(r=>parseFloat(r.qtde_a_faturar||0)>0);const clients=new Map();for(const r of rows){const name=String(r.cliente||'').trim();if(!name)continue;const key=normalizeSearchText(name),old=clients.get(key)||{name,value:0};old.value+=parseFloat(r.vl_a_faturar||0);clients.set(key,old)}return {carteira:rows.reduce((s,r)=>s+parseFloat(r.vl_a_faturar||0),0),atrasado:rows.filter(r=>normalizeSearchText(r.prazo_status).includes("atras")).length,clientes:[...clients.values()].sort((a,b)=>b.value-a.value)}},vendas:(data,m)=>list(data).filter(r=>monthOf(parseDate(r.dt_aprovacao||r.dt_previsao_entrega))===m).reduce((s,r)=>s+parseFloat(r.vl_total||0),0),material:data=>list(data).filter(materialClienteIsOverdue).length};
 })();
 return {list,monthOf,nowMonth,day,fat,fin,qual,estoque,producao,rs};
 })();

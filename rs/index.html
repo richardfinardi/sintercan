@@ -2683,7 +2683,7 @@
             let desired = mode === 'emissao' ? notaEmissaoPeriodoValue : pedidoPrazoPeriodoValue;
             const optionExists = val => [...periodoSelect.options].some(o => o.value === val);
             if (mode==='prazo' && ['carteira','pedidos_atrasados'].includes(dgMode) && !pedidoPeriodoConfigured) desired='';
-            else if ((!desired && !pedidoPeriodoConfigured) || (desired && !optionExists(desired))) {
+            else if ((!desired && (!pedidoPeriodoConfigured || !['carteira','pedidos_atrasados'].includes(dgMode))) || (desired && !optionExists(desired))) {
                 const defaultYear = years.includes(currentYear) ? currentYear : years[0];
                 desired = defaultYear ? `Y:${defaultYear}` : '';
             }
@@ -2779,7 +2779,7 @@
             const qtdeAFaturar = parseFloat(item.qtde_a_faturar || 0);
             if (!(qtdeAFaturar > 0)) return false;
             if (criteria.globalVal && !matchesGlobalSearch(item, criteria.globalVal)) return false;
-            if (criteria.cliente && !normalizeSearchText(item.cliente || '').includes(criteria.cliente)) return false;
+            if (criteria.cliente && (criteria.cliente.startsWith('=') ? normalizeSearchText(item.cliente || '') !== criteria.cliente.slice(1) : !normalizeSearchText(item.cliente || '').includes(criteria.cliente))) return false;
             if (!pedidoPeriodoMatches(item, criteria.periodo, 'prazo')) return false;
             if (criteria.prazoStatus && (criteria.prazoStatus==='__dg_atrasado'?!normalizeSearchText(item.prazo_status||'').includes('atras'):normalizeSearchText(item.prazo_status||'')!==criteria.prazoStatus)) return false;
             if (criteria.liberado && normalizeSearchText(item.liberado_faturar || '') !== criteria.liberado) return false;
@@ -5288,6 +5288,7 @@
             updateInstallAppButton();
             configureMobileLayout();
             if(dgMode){['filterGlobal','filterClienteInput','filterDataDe','filterDataAte','pedidoFilterCliente','pedidoFilterPrazoStatus','pedidoFilterLiberado','pedidoFilterBusca'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});pedidoColumnSelections={};columnSelections={};}
+            if(dgMode==='carteira'&&dgParams.has('cliente')) document.getElementById('pedidoFilterCliente').value='='+dgParams.get('cliente');
             switchMainTab(activeTab, false);
             startAutoRefreshScheduler();
 
