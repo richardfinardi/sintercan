@@ -39,6 +39,9 @@
     th { border-bottom: 2px solid #f59e0b; font-weight: 700; font-size: 10px; text-transform: uppercase; padding: 10px 8px; text-align: left; user-select: none; }
     td { font-size: 11px; padding: 8px; white-space: nowrap; }
 
+    body[data-sc-tab="disponivel"] #dataStatusBadge,
+    body[data-sc-tab="disponivel"] #retiradaSyncBadge { display: none !important; }
+
     .tab-active {
       background-color: #f59e0b !important;
       color: #070d1e !important;
@@ -77,7 +80,8 @@
           <span id="retiradaSyncDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
           <span id="retiradaSyncText">RETIRADAS: CONECTANDO...</span>
         </div>
-        <button id="btnRefresh" onclick="fetchAllData(true)" class="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold text-xs transition shadow-lg shadow-amber-500/10">
+        <div id="disponivelStatusBadge" class="hidden items-center gap-2 rounded-lg border px-3 py-2 text-[11px] font-bold" role="status" aria-live="polite"></div>
+        <button id="btnRefresh" onclick="currentTab === 'disponivel' ? fetchDisponivelSc(true) : fetchAllData(true)" class="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold text-xs transition shadow-lg shadow-amber-500/10">
           <i data-lucide="refresh-cw" class="w-4 h-4" id="refreshIcon"></i>
           Atualizar Dados
         </button>
@@ -144,7 +148,7 @@
         </select>
       </div>
 
-      <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 min-w-[160px]">
+      <div id="wrapperFilterCliente" class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-2 min-w-[160px]">
         <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
         <select id="filterCliente" onchange="render()" class="w-full text-xs bg-transparent text-slate-800 dark:text-white focus:outline-none cursor-pointer">
           <option value="" class="bg-white dark:bg-slate-900">Todos os Clientes</option>
@@ -171,6 +175,11 @@
       <button id="tab-estoque" onclick="switchTab('estoque')" class="tab-btn px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-amber-500 bg-white dark:bg-[#0f172a] text-amber-600 dark:text-amber-400 flex items-center gap-2 whitespace-nowrap tab-active">
         <i data-lucide="box" class="w-4 h-4"></i>
         EM ESTOQUE
+      </button>
+
+      <button id="tab-disponivel" onclick="switchTab('disponivel')" class="tab-btn px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-900/50 flex items-center gap-2 whitespace-nowrap">
+        <i data-lucide="package-check" class="w-4 h-4"></i>
+        ESTOQUE DISPONÍVEL
       </button>
 
       <button id="tab-orcamento" onclick="switchTab('orcamento')" class="tab-btn px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-900/50 flex items-center gap-2 whitespace-nowrap">
@@ -228,6 +237,20 @@
 
     const API_ESTOQUE = 'https://sintercan.consultoriarf.net/estoque_sc';
     const API_ORCAMENTO = 'https://sintercan.consultoriarf.net/estoque_sc_orc';
+    const API_DISPONIVEL = 'https://sintercan.consultoriarf.net/EM_ESTOQUE';
+    let rawDataDisponivel = [];
+    let disponivelCarregado = false;
+    let disponivelIniciado = false;
+    let atualizandoDisponivel = false;
+    let ultimaConsultaDisponivel = 0;
+    let cacheDisponivelEm = null;
+    let estadoDisponivel = 'loading';
+    const CACHE_DISPONIVEL_KEY = 'estoque_disponivel_v1';
+    const quantidadeSc = value => value == null || value === '' || !Number.isFinite(Number(value))
+      ? '' : Number(value).toLocaleString('pt-BR', {maximumFractionDigits: 20});
+    const escaparDisponivel = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[ch]));
 
     let rawDataEstoque = [];
     let rawDataOrcamento = [];
@@ -262,6 +285,20 @@
     }
 
     const tabConfigs = {
+      disponivel: {
+        cols: [
+          { label: 'Localização', key: 'local' },
+          { label: 'Código', key: 'codigo' },
+          { label: 'Item', key: 'item' },
+          { label: 'Qtde. Total', key: 'qtde_total', align: 'right', formatter: quantidadeSc },
+          { label: 'Qtde. Reservada', key: 'qtde_reservada', align: 'right', formatter: quantidadeSc },
+          { label: 'Qtde. Disponível', key: 'qtde_disponivel', align: 'right', formatter: quantidadeSc },
+          { label: 'Reservado para', key: 'reservado_para' }
+        ],
+        source: () => rawDataDisponivel,
+        filter: item => Number.isFinite(Number(item.qtde_disponivel)) && Number(item.qtde_disponivel) > 0,
+        defaultSort: 'codigo'
+      },
       estoque: {
         cols: [
           { label: 'OS Destino', key: 'n_os' },
@@ -694,6 +731,101 @@ function getRowClass(row,index){
       render();
     }
 
+    // O estoque geral é independente dos endpoints de SC e das retiradas.
+    function statusDisponivelSc(tipo) {
+      estadoDisponivel = tipo;
+      const badge = document.getElementById('disponivelStatusBadge');
+      const configs = {
+        loading: ['border-amber-300 text-amber-700 dark:text-amber-400', 'ESTOQUE: ATUALIZANDO...'],
+        api: ['border-emerald-300 text-emerald-700 dark:text-emerald-400', 'ESTOQUE: API'],
+        cache: ['border-sky-300 text-sky-700 dark:text-sky-400', 'ESTOQUE: CACHE LOCAL'],
+        error: ['border-rose-300 text-rose-700 dark:text-rose-400', 'ESTOQUE: API INDISPONÍVEL']
+      };
+      const [classes, label] = configs[tipo];
+      badge.className = (currentTab === 'disponivel' ? 'inline-flex' : 'hidden') +
+        ' items-center gap-2 rounded-lg border px-3 py-2 text-[11px] font-bold ' + classes;
+      badge.textContent = label + (cacheDisponivelEm ? ' • ' + horaSc(cacheDisponivelEm) : '');
+      badge.title = tipo === 'cache' ? 'Exibindo a última consulta salva; API indisponível ou ainda não atualizada.' : '';
+    }
+
+    function aplicarDisponivelSc(dados) {
+      if (!Array.isArray(dados)) throw new Error('Resposta inválida de EM_ESTOQUE.');
+      rawDataDisponivel = dados.filter(item => item && tabConfigs.disponivel.filter(item));
+      disponivelCarregado = true;
+      if (currentTab === 'disponivel') {
+        populateDropdowns();
+        render();
+      }
+    }
+
+    async function iniciarDisponivelSc() {
+      if (disponivelIniciado) return;
+      disponivelIniciado = true;
+      statusDisponivelSc('loading');
+      try {
+        const db = await abrirBancoCacheSc();
+        let cache;
+        try {
+          cache = await new Promise((resolve, reject) => {
+            const req = db.transaction('dados', 'readonly').objectStore('dados').get(CACHE_DISPONIVEL_KEY);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        } finally { db.close(); }
+        if (!disponivelCarregado && cache && Array.isArray(cache.dados)) {
+          cacheDisponivelEm = cache.savedAt || null;
+          statusDisponivelSc('cache');
+          aplicarDisponivelSc(cache.dados);
+        }
+      } catch (err) { console.warn('Cache de estoque disponível:', err); }
+      if (!atualizandoDisponivel && !ultimaConsultaDisponivel) fetchDisponivelSc();
+    }
+
+    async function fetchDisponivelSc(manual = false) {
+      if (atualizandoDisponivel) return;
+      atualizandoDisponivel = true;
+      ultimaConsultaDisponivel = Date.now();
+      statusDisponivelSc('loading');
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      try {
+        const resposta = await fetch(API_DISPONIVEL, {cache:'no-store', signal:controller.signal});
+        if (!resposta.ok) throw new Error('EM_ESTOQUE: HTTP ' + resposta.status);
+        const dados = await resposta.json();
+        if (!Array.isArray(dados)) throw new Error('Resposta inválida de EM_ESTOQUE.');
+        cacheDisponivelEm = new Date().toISOString();
+        statusDisponivelSc('api');
+        aplicarDisponivelSc(dados);
+        try {
+          const db = await abrirBancoCacheSc();
+          try {
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction('dados','readwrite');
+              tx.objectStore('dados').put({key:CACHE_DISPONIVEL_KEY,dados:rawDataDisponivel,savedAt:cacheDisponivelEm});
+              tx.oncomplete = resolve;
+              tx.onerror = () => reject(tx.error);
+              tx.onabort = () => reject(tx.error);
+            });
+          } finally { db.close(); }
+        } catch (err) { console.warn('Falha ao salvar cache de estoque disponível:',err); }
+      } catch (err) {
+        console.error('Falha em EM_ESTOQUE:',err);
+        statusDisponivelSc(disponivelCarregado ? 'cache' : 'error');
+        if (currentTab === 'disponivel') {
+          render();
+          if (manual) alert(disponivelCarregado ? 'API indisponível. Exibindo a última consulta salva.' : 'Não foi possível consultar o estoque disponível.');
+        }
+      } finally {
+        clearTimeout(timer);
+        atualizandoDisponivel = false;
+      }
+    }
+
+    function atualizarDisponivelSeNecessario() {
+      if (currentTab === 'disponivel' && disponivelIniciado && !atualizandoDisponivel &&
+          ultimaConsultaDisponivel && Date.now() - ultimaConsultaDisponivel >= SC_REFRESH_MS) fetchDisponivelSc();
+    }
+
     async function iniciarSc() {
       lucide.createIcons();
       statusDadosSc('updating');
@@ -713,6 +845,7 @@ function getRowClass(row,index){
       setInterval(() => {
         if (document.visibilityState !== 'visible') return;
         if (!atualizandoSc && Date.now() - ultimaSincronizacaoSc >= SC_REFRESH_MS) fetchAllData(false);
+        atualizarDisponivelSeNecessario();
       }, 30000);
       setInterval(() => {
         if (document.visibilityState === 'visible') sincronizarRetiradas();
@@ -721,6 +854,7 @@ function getRowClass(row,index){
         if (document.visibilityState !== 'visible') return;
         sincronizarRetiradas();
         if (Date.now() - ultimaSincronizacaoSc >= SC_REFRESH_MS) fetchAllData(false);
+        atualizarDisponivelSeNecessario();
       });
     }
 
@@ -757,7 +891,7 @@ function getRowClass(row,index){
       } catch (err) {
         console.error('Falha na atualização SC:',err);
         statusDadosSc(dadosCarregadosSc ? 'cache' : 'error', cacheSalvoEmSc);
-        if (manual) alert(dadosCarregadosSc ?
+        if (manual && currentTab !== 'disponivel') alert(dadosCarregadosSc ?
           'API indisponível. Mantendo os dados anteriores na tela.' :
           'Falha ao carregar os dados. Não há cache disponível.');
       } finally {
@@ -769,6 +903,15 @@ function getRowClass(row,index){
     }
 
     function populateDropdowns() {
+      if (currentTab === 'disponivel') {
+        const el = document.getElementById('filterProduto');
+        const selecionado = el.value;
+        const valores = [...new Set(rawDataDisponivel.map(i => String(i.codigo ?? '')).filter(Boolean))].sort((a,b) => a.localeCompare(b,'pt-BR',{numeric:true}));
+        el.replaceChildren(new Option('Cód. Produto (Todos)', ''));
+        valores.forEach(v => el.add(new Option(v,v)));
+        if (valores.includes(selecionado)) el.value = selecionado;
+        return;
+      }
       const combined = [...rawDataEstoque, ...rawDataOrcamento];
 
       const fill = (id, key) => {
@@ -787,7 +930,14 @@ function getRowClass(row,index){
     }
 
     function switchTab(tab) {
+      const mudouOrigem = (currentTab === 'disponivel') !== (tab === 'disponivel');
       currentTab = tab;
+      document.body.dataset.scTab = tab;
+      if (mudouOrigem) {
+        document.getElementById('filterProduto').value = '';
+        document.getElementById('searchInput').value = '';
+        populateDropdowns();
+      }
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.classList.remove('tab-active');
         b.classList.add('text-slate-500', 'dark:text-slate-400', 'border-transparent');
@@ -797,12 +947,26 @@ function getRowClass(row,index){
       if (activeBtn) activeBtn.classList.add('tab-active');
 
       const wrapperOs = document.getElementById('wrapperFilterOs');
-      if (tab === 'orcamento') {
+      if (tab === 'orcamento' || tab === 'disponivel') {
         wrapperOs.classList.add('hidden');
       } else {
         wrapperOs.classList.remove('hidden');
       }
       document.getElementById('wrapperFilterRetirada').classList.toggle('hidden', tab !== 'orcamento');
+      const estoqueLivre = tab === 'disponivel';
+      document.getElementById('wrapperFilterCliente').classList.toggle('hidden', estoqueLivre);
+      document.getElementById('searchInput').placeholder = estoqueLivre ?
+        'Pesquisar código, item, localização ou reserva...' : 'Pesquisar qualquer coisa (OS, Pedido, SC, Título, Cliente...)';
+      document.getElementById('dataStatusBadge').classList.toggle('hidden', estoqueLivre);
+      document.getElementById('retiradaSyncBadge').classList.toggle('hidden', estoqueLivre);
+      for (const id of ['kpiQtdSolicitada','kpiQtdDisponivel','kpiQtdProduzindo']) {
+        document.getElementById(id).parentElement.parentElement.classList.toggle('hidden', estoqueLivre);
+      }
+      statusDisponivelSc(estadoDisponivel);
+      if (estoqueLivre) {
+        iniciarDisponivelSc();
+        atualizarDisponivelSeNecessario();
+      }
 
       sortColumn = tabConfigs[tab].defaultSort;
       sortDirection = 'asc';
@@ -835,7 +999,10 @@ function getRowClass(row,index){
       const prodVal = document.getElementById('filterProduto').value;
       const cliVal = document.getElementById('filterCliente').value;
 
-      if (search) {
+      if (search && currentTab === 'disponivel') {
+        filtered = filtered.filter(i => ['codigo','item','local','reservado_para'].some(k =>
+          String(i[k] ?? '').toLowerCase().includes(search)));
+      } else if (search) {
         filtered = filtered.filter(i => 
           (i.n_os && String(i.n_os).toLowerCase().includes(search)) ||
           (i.cod_os_completo && String(i.cod_os_completo).toLowerCase().includes(search)) ||
@@ -848,14 +1015,21 @@ function getRowClass(row,index){
         );
       }
 
-      if (osVal && currentTab !== 'orcamento') filtered = filtered.filter(i => String(i.n_os) === osVal);
-      if (prodVal) filtered = filtered.filter(i => i.codigo_interno === prodVal);
-      if (cliVal) filtered = filtered.filter(i => i.cliente === cliVal);
+      if (currentTab === 'disponivel') {
+        if (prodVal) filtered = filtered.filter(i => String(i.codigo) === prodVal);
+      } else {
+        if (osVal && currentTab !== 'orcamento') filtered = filtered.filter(i => String(i.n_os) === osVal);
+        if (prodVal) filtered = filtered.filter(i => i.codigo_interno === prodVal);
+        if (cliVal) filtered = filtered.filter(i => i.cliente === cliVal);
+      }
 
       filtered.sort((a, b) => {
         let valA = a[sortColumn] ?? '';
         let valB = b[sortColumn] ?? '';
 
+        if (currentTab === 'disponivel' && sortColumn.startsWith('qtde_')) {
+          return sortDirection === 'asc' ? (Number(valA) || 0) - (Number(valB) || 0) : (Number(valB) || 0) - (Number(valA) || 0);
+        }
         if (typeof valA === 'number' && typeof valB === 'number') {
           return sortDirection === 'asc' ? valA - valB : valB - valA;
         }
@@ -893,15 +1067,23 @@ function getRowClass(row,index){
             if (c.type === 'checkbox') return renderRetiradaCell(row);
             let val = row[c.key] !== null && row[c.key] !== undefined ? row[c.key] : '';
             if (c.formatter) val = c.formatter(val);
+            if (currentTab === 'disponivel') val = escaparDisponivel(val);
 
             return `
-              <td class="${c.align === 'right' ? 'text-right font-mono text-amber-600 dark:text-amber-400' : 'text-left text-slate-700 dark:text-slate-200'}">
+              <td class="${currentTab === 'disponivel' && c.key === 'qtde_disponivel' ? 'text-right font-mono font-bold text-emerald-700 dark:text-emerald-400' : c.align === 'right' ? 'text-right font-mono text-amber-600 dark:text-amber-400' : 'text-left text-slate-700 dark:text-slate-200'}">
                 ${val}
               </td>
             `;
           }).join('')}
         </tr>
       `).join('');
+
+      if (currentTab === 'disponivel' && !filtered.length) {
+        const mensagem = !disponivelCarregado ?
+          (estadoDisponivel === 'error' ? 'Não foi possível consultar o estoque. Use Atualizar Dados para tentar novamente.' : 'Carregando estoque disponível...') :
+          'Nenhum item com quantidade disponível maior que zero para os filtros selecionados.';
+        document.getElementById('tableBody').innerHTML = '<tr><td colspan="' + config.cols.length + '" class="text-center text-slate-500 py-8">' + mensagem + '</td></tr>';
+      }
 
       const sumsContainer = document.getElementById('footerSums');
       sumsContainer.innerHTML = '';
