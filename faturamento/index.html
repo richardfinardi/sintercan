@@ -558,6 +558,7 @@
             return {
                 empresa:Number(alvo?.dataset?.histEmpresa),
                 orcamento:Number(alvo?.dataset?.histOrc),
+                numero:decodeURIComponent(String(alvo?.dataset?.histNumero || '')),
                 guid:decodeURIComponent(String(alvo?.dataset?.histGuid || '')),
                 os:decodeURIComponent(String(alvo?.dataset?.histOs || ''))
             };
@@ -603,7 +604,7 @@
                     });
                     popup.prepend(criarElementoHist('div',
                         'sticky top-0 bg-slate-100 dark:bg-slate-950 px-3 py-2 text-xs font-black',
-                        'HISTÓRICO · '+(alvo.textContent || '').trim()));
+                        'HISTÓRICO · '+(k.numero || '-')));
                     popup.classList.remove('hidden');
                     posicionarPopupFatHist(alvo);
                 } catch(e) {console.warn('Historico do item indisponivel:',e);}
@@ -614,9 +615,9 @@
             const k = dadosChaveHistoricoAlvo(alvo);
             if (!k.empresa || !k.orcamento || !k.guid) return;
             fecharPopupFatHist();
-            fatHistModalTarget = {...k,numero:(alvo.textContent || '').trim()};
+            fatHistModalTarget = {...k};
             const modal=document.getElementById('fatHistModal');
-            document.getElementById('fatHistTitle').textContent='Histórico do item · orçamento '+k.numero;
+            document.getElementById('fatHistTitle').textContent='Histórico do item · orçamento '+(k.numero || '-');
             const area=document.getElementById('fatHistList');
             document.getElementById('fatHistNewObs').value='';
             document.getElementById('fatHistObsAviso').textContent='';
@@ -1842,7 +1843,7 @@
                                             </td>
                                             <td class="p-3 font-bold font-mono text-amber-600 dark:text-amber-400 align-middle whitespace-nowrap">
                                                 ${Number(item.cod_orcamento || 0) > 0
-                                                    ? `<button type="button" data-hist-empresa="${empresaFaturamentoOS(item)}" data-hist-orc="${Number(item.cod_orcamento)}" data-hist-guid="${encodeURIComponent(String(item.guid_linha ?? item.GUID_LINHA ?? '')).replace(/'/g, '%27')}" data-hist-os="${encodeURIComponent(String(item.n_os ?? '')).replace(/'/g, '%27')}"
+                                                    ? `<button type="button" data-hist-empresa="${empresaFaturamentoOS(item)}" data-hist-orc="${Number(item.cod_orcamento)}" data-hist-numero="${encodeURIComponent(String(item.n_orcamento ?? item.N_ORCAMENTO ?? '')).replace(/'/g, '%27')}" data-hist-guid="${encodeURIComponent(String(item.guid_linha ?? item.GUID_LINHA ?? '')).replace(/'/g, '%27')}" data-hist-os="${encodeURIComponent(String(item.n_os ?? '')).replace(/'/g, '%27')}"
                                                         onclick="abrirHistoricoFaturamento(this)"
                                                         class="inline-flex items-center gap-1 rounded-md p-1 -m-1 hover:bg-amber-500/10 focus:outline-none focus:ring-2 focus:ring-amber-500">
                                                         ${item.n_orcamento || '-'} <i data-lucide="history" class="w-3.5 h-3.5 shrink-0"></i>
