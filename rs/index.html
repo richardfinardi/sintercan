@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <!-- SINTERCAN RS | Versão: V1.6.18 | Build: 2026-11-18 -->
-    <meta name="app-version" content="V1.6.18">
-    <meta name="app-build-date" content="2026-11-18">
+    <!-- SINTERCAN RS | Versão: V1.6.20 | Build: 2026-12-22 -->
+    <meta name="app-version" content="V1.6.20">
+    <meta name="app-build-date" content="2026-12-22">
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -108,7 +108,7 @@
             }
         })();
     </script>
-    <title>Sintercan | V1.6.18</title>
+    <title>Sintercan | V1.6.20</title>
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/icon-32.png">
     
     <script src="https://cdn.tailwindcss.com"></script>
@@ -218,7 +218,7 @@
                 flex-wrap: nowrap !important;
             }
             .rs-brand { gap: .32rem !important; min-width: 0; flex: 1 1 auto; overflow: hidden; }
-            .rs-brand > button { width: 34px !important; height: 34px !important; padding: 0 !important; flex: 0 0 auto; border-radius: .6rem !important; }
+            .rs-brand > .sc-h-back { width: 34px !important; height: 34px !important; padding: 0 !important; flex: 0 0 auto; border-radius: .6rem !important; }
             .rs-brand-logo { display: none !important; }
             .rs-brand > div:last-child { min-width: 0; overflow: hidden; }
             .rs-brand-title { font-size: .78rem !important; line-height: 1.05 !important; white-space: nowrap; }
@@ -754,7 +754,7 @@
     </div>
 
     <header class="sc-header bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 shadow-md flex-shrink-0">
-<div class="sc-h-row rs-header-row"><div class="sc-h-brand rs-brand"><button type="button" onclick="goBack()" class="sc-h-back" title="Voltar ao Menu" aria-label="Voltar ao Menu"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg></button><div class="sc-h-logo rs-brand-logo"><img src="../logo.png" alt="Consultoria RF"></div><div class="sc-h-identity"><h1 class="sc-h-title rs-brand-title">Sintercan</h1><p class="sc-h-subtitle rs-brand-subtitle" id="headerSubtitle">Dashboard RS</p></div></div><div class="rs-actions sc-h-actions flex items-center gap-2">
+<div class="sc-h-row rs-header-row"><div class="sc-h-brand rs-brand"><a href="../" class="sc-h-back" title="Voltar ao Menu" aria-label="Voltar ao Menu"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg></a><div class="sc-h-logo rs-brand-logo"><img src="../logo.png" alt="Consultoria RF"></div><div class="sc-h-identity"><h1 class="sc-h-title rs-brand-title">Sintercan</h1><p class="sc-h-subtitle rs-brand-subtitle" id="headerSubtitle">Dashboard RS</p></div></div><div class="rs-actions sc-h-actions flex items-center gap-2">
                 <button id="btnMobileFilters" onclick="toggleMobileFilters()" class="sc-h-btn sc-h-icon rs-action-btn sm:hidden p-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center" title="Mostrar/ocultar filtros" aria-label="Mostrar ou ocultar filtros" aria-expanded="false"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></button>
                 <div id="dataStatusBadge" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold whitespace-nowrap" title="Status dos dados">
                     <span id="dataStatusDot" class="w-2 h-2 rounded-full bg-amber-500 rs-data-pulse"></span>
@@ -1864,15 +1864,7 @@
             Chart.register(ChartDataLabels);
         }
 
-        function goBack() {
-            if (window.history.length > 1) {
-                window.history.back();
-            } else {
-                window.location.href = '../';
-            }
-        }
-
-        const APP_VERSION = 'V1.6.18';
+        const APP_VERSION = 'V1.6.20';
         const AUTO_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
         let autoRefreshTimer = null;
         let appHiddenAt = null;

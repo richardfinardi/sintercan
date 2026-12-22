@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sintercan-rs-v1.6.19-dg4';
+const CACHE_NAME = 'sintercan-rs-v1.6.20-ios-menu';
 const APP_SHELL = ['../assets/sintercan.css?v=20261211-rs2', '../assets/sintercan-ui.js?v=20261211-dg4', './', './index.html', './material-cliente.js?v=1.6.19', './material-portal.js?v=20261113-5', './manifest.webmanifest', './icons/icon-32.png', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-192.png', './icons/icon-maskable-512.png'];
 const OPTIONAL_CDN = [
   'https://cdn.tailwindcss.com',
@@ -22,7 +22,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith('sintercan-rs-') && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
